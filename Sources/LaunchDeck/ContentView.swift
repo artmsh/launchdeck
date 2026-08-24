@@ -31,8 +31,12 @@ struct ContentView: View {
                 .navigationSplitViewColumnWidth(min: 320, ideal: 380)
         } detail: {
             if let job = model.selectedJob {
+                // No .id(job.id) here: that would rebuild JobDetailView's identity on
+                // every selection change and reset the Overview/Definition/Logs tab
+                // picker back to Overview. Each tab already re-keys its own async
+                // work off job.id via .task(id:), so per-job state stays fresh
+                // without forcing the whole subtree — and its @State — to reset.
                 JobDetailView(job: job)
-                    .id(job.id)
             } else {
                 ContentUnavailableView(
                     "No job selected", systemImage: "gearshape.2",
