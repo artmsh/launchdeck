@@ -69,6 +69,11 @@ a change that has not taken effect. `bootout` returns before launchd has finishe
 service down, so the follow-up `bootstrap` is retried with backoff on the two transient errors
 (EIO, "operation already in progress") and on nothing else.
 
+A **system-domain** reload takes a different route and deliberately gives that retry up: it
+issues `bootout; bootstrap` as one `runPrivilegedSequence`, because authorization does not
+cache between `osascript` processes and the separate form cost three password prompts (six if
+the retry fired). One prompt with no retry beats a retry that cannot re-prompt.
+
 Validation **errors do not block saving** — only text that fails to parse as a plist does. A
 file that already had an error before you opened it would otherwise be uneditable in the app,
 and those are exactly the files that need fixing.
