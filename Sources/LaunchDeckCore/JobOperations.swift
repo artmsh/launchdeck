@@ -109,6 +109,30 @@ public struct JobController: Sendable {
     public func reload(_ job: Job) async -> OperationOutcome {
         let out = await perform(.bootout, on: job)
         guard out.succeeded || out.message.contains("No such process") else { return out }
-        return await perform(.bootstrap, on: job)
+
+        // `bootout` returns before launchd has finished tearing the service down, so an
+        // immediate `bootstrap` can come back with EIO / "operation already in progress"
+        // while the old process is still exiting. Retry briefly rather than sleeping blindly.
+        let unloaded = job.withLoadState(.notLoaded)
+        var last = await perform(.bootstrap, on: unloaded)
+        var delay = Self.reloadRetryBaseDelay
+        for _ in 0..<Self.reloadRetryLimit where !last.succeeded && Self.isTeardownRace(last) {
+            try? await Task.sleep(for: .milliseconds(delay))
+            delay *= 2
+            last = await perform(.bootstrap, on: unloaded)
+        }
+        return last
+    }
+
+    static let reloadRetryLimit = 4
+    static let reloadRetryBaseDelay = 120
+
+    /// launchd reports a still-tearing-down service as EIO or "already in progress"; both are
+    /// transient. Anything else (a bad plist, a permission problem) must surface immediately.
+    static func isTeardownRace(_ outcome: OperationOutcome) -> Bool {
+        let message = outcome.message.lowercased()
+        return message.contains("input/output error")
+            || message.contains("operation already in progress")
+            || message.contains("service already loaded")
     }
 }

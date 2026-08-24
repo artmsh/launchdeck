@@ -14,6 +14,7 @@ struct JobDetailView: View {
 
     @State private var tab: Tab = .overview
     @State private var pendingBootout: Job?
+    @State private var confirmRestart = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -104,9 +105,30 @@ struct JobDetailView: View {
 
                 Spacer()
 
-                Button("Run now") { Task { await model.perform(.kickstart, on: job) } }
-                    .disabled(!job.loadState.isLoaded)
-                    .help("kickstart -k — runs immediately, ignoring the schedule")
+                // `-k` kills any in-flight process first, so on a job that is mid-run this
+                // aborts real work. Confirm rather than making it a one-click surprise.
+                Button("Run now") {
+                    if job.loadState.isRunning {
+                        confirmRestart = true
+                    } else {
+                        Task { await model.perform(.kickstart, on: job) }
+                    }
+                }
+                .disabled(!job.loadState.isLoaded)
+                .help("kickstart -k — runs immediately, ignoring the schedule")
+                .confirmationDialog(
+                    "\(job.label) is running now. Restart it?",
+                    isPresented: $confirmRestart, titleVisibility: .visible
+                ) {
+                    Button("Kill and restart", role: .destructive) {
+                        Task { await model.perform(.kickstart, on: job) }
+                    }
+                    Button("Cancel", role: .cancel) {}
+                } message: {
+                    Text(
+                        "kickstart -k terminates the process that is currently executing before "
+                        + "starting a new one. Work in progress is lost.")
+                }
             }
 
             if job.bootstrapBlockedByOverride {

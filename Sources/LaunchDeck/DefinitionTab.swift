@@ -13,6 +13,9 @@ struct DefinitionTab: View {
     @State private var loadError: String?
     @State private var isSaving = false
     @State private var confirmReload = false
+    @State private var confirmSaveWithErrors = false
+    /// The text does not parse as a plist at all — distinct from "parses but is misconfigured".
+    @State private var isMalformed = false
 
     private var isDirty: Bool { text != originalText }
     private var hasErrors: Bool { issues.contains { $0.severity == .error } }
@@ -37,6 +40,38 @@ struct DefinitionTab: View {
                 + "bootstrapped with and never re-reads the file, so saving alone changes "
                 + "nothing until it is unloaded and loaded again.")
         }
+        .confirmationDialog(
+            "Save with \(issues.filter { $0.severity == .error }.count) unresolved error(s)?",
+            isPresented: $confirmSaveWithErrors, titleVisibility: .visible
+        ) {
+            Button("Save anyway") { afterErrorConfirmation() }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text(
+                "The file parses, so it can be written. launchd may still refuse to run the "
+                + "job — the errors listed below say why.")
+        }
+    }
+
+    /// Errors do not block the save. A plist that already had an error before this session
+    /// would otherwise be uneditable in the app, and those are the files most in need of a fix.
+    /// Only text that fails to parse is refused, because writing it is certainly destructive.
+    private func requestSave() {
+        if hasErrors {
+            confirmSaveWithErrors = true
+        } else if job.loadState.isLoaded {
+            confirmReload = true
+        } else {
+            Task { await save(thenReload: false) }
+        }
+    }
+
+    private func afterErrorConfirmation() {
+        if job.loadState.isLoaded {
+            confirmReload = true
+        } else {
+            Task { await save(thenReload: false) }
+        }
     }
 
     private var editor: some View {
@@ -48,19 +83,13 @@ struct DefinitionTab: View {
                     if isDirty { Text("Edited").font(.caption).foregroundStyle(.orange) }
                     Button("Revert") { text = originalText }
                         .disabled(!isDirty)
-                    Button(isSaving ? "Saving…" : "Save") {
-                        if job.loadState.isLoaded {
-                            confirmReload = true
-                        } else {
-                            Task { await save(thenReload: false) }
-                        }
-                    }
-                    .keyboardShortcut("s")
-                    .disabled(!isDirty || isSaving || hasErrors || !job.tier.isEditable)
-                    .help(
-                        hasErrors
-                            ? "Fix the errors below before saving"
-                            : "Save the definition (⌘S)")
+                    Button(isSaving ? "Saving…" : "Save") { requestSave() }
+                        .keyboardShortcut("s")
+                        .disabled(!isDirty || isSaving || isMalformed || !job.tier.isEditable)
+                        .help(
+                            isMalformed
+                                ? "The text does not parse as a plist"
+                                : "Save the definition (⌘S)")
                 }
             }
             .padding(10)
@@ -154,7 +183,9 @@ struct DefinitionTab: View {
         switch PlistValidator.parse(text) {
         case .failure(let issue):
             issues = [issue]
+            isMalformed = true
         case .success(let plist):
+            isMalformed = false
             let stem = job.plistURL?.deletingPathExtension().lastPathComponent
             issues = PlistValidator.validate(plist, expectedLabel: stem)
                 .sorted { $0.severity > $1.severity }

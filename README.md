@@ -27,6 +27,12 @@ toggle, because one toggle would have to lie about which axis it moves.
 The plist's legacy `Disabled` key is **not** the source of truth (hasn't been since ~10.10);
 the app warns when it sees one.
 
+There is a fourth state the UI must be able to say: **unknown**. If a `launchctl` enumeration
+fails — or succeeds but parses to nothing, which means the output format moved under us — that
+domain is left *absent* from the state map rather than recorded as empty. Recording it empty
+would render every daemon on the machine as a confident "Not loaded", which is the worst
+possible wrong answer in the one filter this app exists to make trustworthy.
+
 The browse list is the **union** of plists on disk and jobs launchd has loaded — jobs
 genuinely exist in either set without the other. "On disk but never bootstrapped" gets its
 own badge, because it is the single most common real defect and it looks like nothing at all
@@ -59,7 +65,13 @@ bytes written (atomically, preserving mode).
 **Saving a loaded job's plist does nothing on its own** — launchd holds the definition it was
 bootstrapped with and never re-reads the file. Saving a bootstrapped job therefore offers
 "Save and reload" (`bootout` + `bootstrap`), because "Save only" would leave the UI claiming
-a change that has not taken effect.
+a change that has not taken effect. `bootout` returns before launchd has finished tearing the
+service down, so the follow-up `bootstrap` is retried with backoff on the two transient errors
+(EIO, "operation already in progress") and on nothing else.
+
+Validation **errors do not block saving** — only text that fails to parse as a plist does. A
+file that already had an error before you opened it would otherwise be uneditable in the app,
+and those are exactly the files that need fixing.
 
 ### Validation checks that earn their place
 
@@ -92,6 +104,22 @@ Two sources per job, both worth having:
 
 Booting out `com.apple.*` / `com.openssh.*` jobs can break a login session, so those require
 an explicit confirmation instead of a single click.
+
+"Run now" is `kickstart -k`, which kills any in-flight process before starting a new one. On a
+job that is mid-run that aborts real work, so it confirms first when the job has a live pid.
+
+## Verified against live launchd
+
+`swift test` covers the pure layer; these were checked against the real system, because the
+unit tests cannot:
+
+- `bootstrap` on an override-disabled service **is** refused (`Bootstrap failed: 5:
+  Input/output error`) — the pre-emption and its wording are correct, not assumed.
+- `bootstrap` / `bootout` / `enable` / `disable` / `kickstart -k` all exercised end-to-end on a
+  throwaway agent, including 10 back-to-back bootout→bootstrap cycles.
+- the `osascript do shell script` argv chain, including paths containing spaces and
+  apostrophes. Only the literal `with administrator privileges` phrase is unexercised — it
+  raises a GUI authorization prompt.
 
 ## Structure
 

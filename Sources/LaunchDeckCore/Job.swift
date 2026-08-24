@@ -76,6 +76,14 @@ public struct Job: Identifiable, Hashable, Sendable {
             || label.hasPrefix("application.com.apple.")
     }
 
+    /// A copy with a different load state, for reasoning about a job mid-operation — after a
+    /// `bootout` the in-hand value still says "loaded" and would defeat the guards below.
+    public func withLoadState(_ state: LoadState) -> Job {
+        Job(
+            label: label, domain: domain, plistURL: plistURL, tier: tier,
+            loadState: state, overrideState: overrideState)
+    }
+
     /// A `bootstrap` against an explicitly disabled service fails. Surface that up front
     /// instead of letting the user hit a confusing error.
     public var bootstrapBlockedByOverride: Bool {

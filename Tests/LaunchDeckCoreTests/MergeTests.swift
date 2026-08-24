@@ -16,6 +16,39 @@ private func discovered(_ label: String, in path: SearchPath = userAgents) -> Di
         url: path.url.appending(path: "\(label).plist"), searchPath: path, label: label)
 }
 
+/// A real directory with one real plist in it — `loadJobs()` scans the filesystem, so the
+/// failure-shape tests need somewhere deterministic to scan that is not the test machine.
+private struct TemporaryAgentsDirectory {
+    let searchPath: SearchPath
+
+    init(label: String) throws {
+        let url = URL(filePath: NSTemporaryDirectory())
+            .appending(path: "launchdeck-tests-\(label)-\(ProcessInfo.processInfo.processIdentifier)")
+        try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+        let plist = ["Label": label, "ProgramArguments": ["/bin/echo"]] as [String: Any]
+        let data = try PropertyListSerialization.data(
+            fromPropertyList: plist, format: .xml, options: 0)
+        try data.write(to: url.appending(path: "\(label).plist"))
+        searchPath = SearchPath(
+            url: url, tier: .userWritable, isDaemon: false, displayName: "Temp Agents")
+    }
+
+    func remove() { try? FileManager.default.removeItem(at: searchPath.url) }
+}
+
+private struct StubLaunchctl: LaunchctlRunning {
+    var exitCode: Int32
+    var stdout: String = ""
+
+    func run(_ arguments: [String]) async -> CommandResult {
+        CommandResult(exitCode: exitCode, stdout: stdout, stderr: "")
+    }
+
+    func runPrivileged(_ arguments: [String], prompt: String) async -> CommandResult {
+        await run(arguments)
+    }
+}
+
 @Suite("browse list union")
 struct BrowseUnion {
     @Test("Given a plist on disk that launchd has not loaded, it appears as notLoaded")
@@ -91,6 +124,53 @@ struct BrowseUnion {
             uid: uid)
 
         #expect(jobs[0].health == .unknown)
+    }
+
+    /// The `merge` tests above can hand in any shape they like; these two pin the shape
+    /// `loadJobs()` actually produces when a launchctl call fails, because an earlier version
+    /// always inserted an empty dictionary and so could never reach `.unknown` in production.
+    @Test("Given a launchctl invocation that fails, the domain is absent so jobs read unknown")
+    func failedEnumerationIsAbsentNotEmpty() async throws {
+        let directory = try TemporaryAgentsDirectory(label: "com.art.probe")
+        defer { directory.remove() }
+
+        let jobs = await JobRepository(
+            launchctl: StubLaunchctl(exitCode: 1), uid: uid,
+            searchPaths: [directory.searchPath]
+        ).loadJobs()
+
+        #expect(jobs.count == 1)
+        #expect(jobs[0].loadState == .unknown)
+    }
+
+    @Test("Given launchctl output that parses to nothing, the domain counts as unenumerated")
+    func emptyParseIsTreatedAsFailure() async throws {
+        // launchd always has services loaded, so zero parsed rows means the output format
+        // moved — not that every job on the machine stopped.
+        let directory = try TemporaryAgentsDirectory(label: "com.art.probe")
+        defer { directory.remove() }
+
+        let jobs = await JobRepository(
+            launchctl: StubLaunchctl(exitCode: 0, stdout: "totally unexpected output\n"),
+            uid: uid, searchPaths: [directory.searchPath]
+        ).loadJobs()
+
+        #expect(jobs.count == 1)
+        #expect(jobs[0].loadState == .unknown)
+    }
+
+    @Test("Given launchctl output that parses normally, jobs are not blanket-unknown")
+    func healthyEnumerationIsNotUnknown() async throws {
+        let directory = try TemporaryAgentsDirectory(label: "com.art.probe")
+        defer { directory.remove() }
+
+        let jobs = await JobRepository(
+            launchctl: StubLaunchctl(
+                exitCode: 0, stdout: "PID\tStatus\tLabel\n-\t0\tcom.art.probe\n"),
+            uid: uid, searchPaths: [directory.searchPath]
+        ).loadJobs()
+
+        #expect(jobs[0].loadState == .loaded(pid: nil, lastExitStatus: 0))
     }
 
     @Test("Given an override entry, it is carried onto the merged job")

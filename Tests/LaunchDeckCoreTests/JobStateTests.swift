@@ -237,13 +237,81 @@ struct AppleOwnedGuard {
     }
 }
 
+@Suite("reload")
+struct Reload {
+    @Test("Given a loaded job, reload boots it out and back in")
+    func bootoutThenBootstrap() async {
+        let fake = FakeLaunchctl()
+
+        _ = await JobController(launchctl: fake).reload(
+            job(loadState: .loaded(pid: 9, lastExitStatus: 0)))
+
+        #expect(await fake.invocations.map { $0.first } == ["bootout", "bootstrap"])
+    }
+
+    @Test("Given launchd still tearing the service down, bootstrap is retried until it takes")
+    func retriesTheTeardownRace() async {
+        // `bootout` returns before the old process has finished exiting; the first bootstrap
+        // then fails with EIO. Without the retry the user sees a spurious failure on save.
+        let fake = FakeLaunchctl()
+        await fake.setScript([
+            CommandResult(exitCode: 0, stdout: "", stderr: ""),  // bootout
+            CommandResult(exitCode: 5, stdout: "", stderr: "Bootstrap failed: 5: Input/output error"),
+            CommandResult(exitCode: 0, stdout: "", stderr: ""),  // bootstrap retry
+        ])
+
+        let outcome = await JobController(launchctl: fake).reload(
+            job(loadState: .loaded(pid: 9, lastExitStatus: 0)))
+
+        #expect(outcome.succeeded == true)
+        #expect(await fake.invocations.count == 3)
+    }
+
+    @Test("Given a genuine bootstrap failure, it is reported at once rather than retried")
+    func doesNotRetryRealFailures() async {
+        let fake = FakeLaunchctl()
+        await fake.setScript([
+            CommandResult(exitCode: 0, stdout: "", stderr: ""),
+            CommandResult(exitCode: 112, stdout: "", stderr: "Bootstrap failed: 112: Could not find specified service"),
+        ])
+
+        let outcome = await JobController(launchctl: fake).reload(
+            job(loadState: .loaded(pid: 9, lastExitStatus: 0)))
+
+        #expect(outcome.succeeded == false)
+        #expect(await fake.invocations.count == 2)
+    }
+
+    @Test("Given a job disabled in the override database, reload does not pre-empt its own bootstrap")
+    func staleLoadStateDoesNotBlockTheRebootstrap() async {
+        // reload holds a pre-bootout snapshot saying "loaded"; the guard keys off loadState,
+        // so the snapshot has to be corrected or the guard silently never fires here.
+        let disabled = job(loadState: .loaded(pid: 9, lastExitStatus: 0), overrideState: .disabled)
+
+        #expect(disabled.bootstrapBlockedByOverride == false)
+        #expect(disabled.withLoadState(.notLoaded).bootstrapBlockedByOverride == true)
+
+        let fake = FakeLaunchctl()
+        let outcome = await JobController(launchctl: fake).reload(disabled)
+
+        #expect(outcome.succeeded == false)
+        #expect(outcome.message.contains("Enable it first"))
+        #expect(await fake.invocations.map { $0.first } == ["bootout"])
+    }
+}
+
 actor FakeLaunchctl: LaunchctlRunning {
     private(set) var invocations: [[String]] = []
     var result = CommandResult(exitCode: 0, stdout: "", stderr: "")
+    /// Per-call results, consumed in order. Falls back to `result` once exhausted.
+    private var script: [CommandResult] = []
+
+    func setScript(_ results: [CommandResult]) { script = results }
 
     func run(_ arguments: [String]) async -> CommandResult {
         invocations.append(arguments)
-        return result
+        guard !script.isEmpty else { return result }
+        return script.removeFirst()
     }
 
     func runPrivileged(_ arguments: [String], prompt: String) async -> CommandResult {
