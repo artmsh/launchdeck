@@ -12,8 +12,7 @@ struct DefinitionTab: View {
     @State private var issues: [ValidationIssue] = []
     @State private var loadError: String?
     @State private var isSaving = false
-    @State private var confirmReload = false
-    @State private var confirmSaveWithErrors = false
+    @State private var confirmSave = false
     /// The text does not parse as a plist at all — distinct from "parses but is misconfigured".
     @State private var isMalformed = false
 
@@ -27,29 +26,22 @@ struct DefinitionTab: View {
         }
         .task(id: job.id) { load() }
         .onChange(of: text) { _, _ in revalidate() }
+        // Deliberately ONE dialog carrying both decisions. An earlier version chained a second
+        // dialog from the first's action closure; SwiftUI swallows a dialog presented while
+        // another is still dismissing, and the affected path — a loaded job with a
+        // pre-existing error — is exactly the one the save-gating rule exists to unblock.
         .confirmationDialog(
-            "Reload \(job.label) so the change takes effect?",
-            isPresented: $confirmReload, titleVisibility: .visible
+            saveDialogTitle, isPresented: $confirmSave, titleVisibility: .visible
         ) {
-            Button("Save and reload") { Task { await save(thenReload: true) } }
-            Button("Save only") { Task { await save(thenReload: false) } }
+            if job.loadState.isLoaded {
+                Button("Save and reload") { Task { await save(thenReload: true) } }
+                Button("Save only") { Task { await save(thenReload: false) } }
+            } else {
+                Button("Save") { Task { await save(thenReload: false) } }
+            }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text(
-                "This job is currently loaded. launchd holds the definition it was "
-                + "bootstrapped with and never re-reads the file, so saving alone changes "
-                + "nothing until it is unloaded and loaded again.")
-        }
-        .confirmationDialog(
-            "Save with \(issues.filter { $0.severity == .error }.count) unresolved error(s)?",
-            isPresented: $confirmSaveWithErrors, titleVisibility: .visible
-        ) {
-            Button("Save anyway") { afterErrorConfirmation() }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text(
-                "The file parses, so it can be written. launchd may still refuse to run the "
-                + "job — the errors listed below say why.")
+            Text(saveDialogMessage)
         }
     }
 
@@ -57,21 +49,36 @@ struct DefinitionTab: View {
     /// would otherwise be uneditable in the app, and those are the files most in need of a fix.
     /// Only text that fails to parse is refused, because writing it is certainly destructive.
     private func requestSave() {
-        if hasErrors {
-            confirmSaveWithErrors = true
-        } else if job.loadState.isLoaded {
-            confirmReload = true
+        if hasErrors || job.loadState.isLoaded {
+            confirmSave = true
         } else {
             Task { await save(thenReload: false) }
         }
     }
 
-    private func afterErrorConfirmation() {
-        if job.loadState.isLoaded {
-            confirmReload = true
-        } else {
-            Task { await save(thenReload: false) }
+    private var errorCount: Int { issues.count { $0.severity == .error } }
+
+    private var saveDialogTitle: String {
+        if hasErrors {
+            return "Save \(job.label) with \(errorCount) unresolved error\(errorCount == 1 ? "" : "s")?"
         }
+        return "Reload \(job.label) so the change takes effect?"
+    }
+
+    private var saveDialogMessage: String {
+        var parts: [String] = []
+        if hasErrors {
+            parts.append(
+                "The file parses, so it can be written. launchd may still refuse to run the "
+                + "job — the errors listed below say why.")
+        }
+        if job.loadState.isLoaded {
+            parts.append(
+                "This job is currently loaded. launchd holds the definition it was "
+                + "bootstrapped with and never re-reads the file, so saving alone changes "
+                + "nothing until it is unloaded and loaded again.")
+        }
+        return parts.joined(separator: "\n\n")
     }
 
     private var editor: some View {

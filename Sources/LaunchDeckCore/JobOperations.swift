@@ -107,6 +107,25 @@ public struct JobController: Sendable {
     /// it was bootstrapped with and never re-reads the file. Any save has to cycle the job or
     /// the UI is lying about what took effect.
     public func reload(_ job: Job) async -> OperationOutcome {
+        // A system-domain reload goes out as one authorization. Credentials do not cache
+        // between osascript processes, so issued separately this would be three password
+        // prompts — and up to six if the retry below fired.
+        if Self.needsPrivilege(for: job) {
+            guard let bootstrap = Self.arguments(for: .bootstrap, job: job) else {
+                return await perform(.bootstrap, on: job)
+            }
+            let unloaded = job.withLoadState(.notLoaded)
+            if unloaded.bootstrapBlockedByOverride {
+                return await perform(.bootstrap, on: unloaded)
+            }
+            let result = await launchctl.runPrivilegedSequence(
+                [["bootout", job.serviceTarget], bootstrap],
+                prompt: "LaunchDeck needs to reload \(job.label).")
+            return OperationOutcome(
+                succeeded: result.succeeded,
+                message: result.succeeded ? "reload \(job.label): ok" : result.message)
+        }
+
         let out = await perform(.bootout, on: job)
         guard out.succeeded || out.message.contains("No such process") else { return out }
 
@@ -128,11 +147,11 @@ public struct JobController: Sendable {
     static let reloadRetryBaseDelay = 120
 
     /// launchd reports a still-tearing-down service as EIO or "already in progress"; both are
-    /// transient. Anything else (a bad plist, a permission problem) must surface immediately.
+    /// transient. Anything else must surface immediately — including "service already loaded",
+    /// which means the bootout did not take and so retrying can only reach the same failure.
     static func isTeardownRace(_ outcome: OperationOutcome) -> Bool {
         let message = outcome.message.lowercased()
         return message.contains("input/output error")
             || message.contains("operation already in progress")
-            || message.contains("service already loaded")
     }
 }

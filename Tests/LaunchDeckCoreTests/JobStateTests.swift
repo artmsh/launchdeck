@@ -282,6 +282,34 @@ struct Reload {
         #expect(await fake.invocations.count == 2)
     }
 
+    @Test("Given a system-domain job, reload asks for authorization once, not once per step")
+    func privilegedReloadIsOneAuthorization() async {
+        let fake = FakeLaunchctl()
+
+        let outcome = await JobController(launchctl: fake).reload(
+            job(domain: .system, loadState: .loaded(pid: 9, lastExitStatus: 0)))
+
+        #expect(outcome.succeeded == true)
+        let calls = await fake.invocations
+        #expect(calls.count == 1)
+        #expect(calls[0].first == "<privileged-sequence>")
+        #expect(calls[0].contains("bootout") && calls[0].contains("bootstrap"))
+    }
+
+    @Test("Given a system-domain job blocked by the override database, no authorization is asked")
+    func privilegedReloadStillHonoursTheOverrideGuard() async {
+        let fake = FakeLaunchctl()
+
+        let outcome = await JobController(launchctl: fake).reload(
+            job(
+                domain: .system, loadState: .loaded(pid: 9, lastExitStatus: 0),
+                overrideState: .disabled))
+
+        #expect(outcome.succeeded == false)
+        #expect(outcome.message.contains("Enable it first"))
+        #expect(await fake.invocations.isEmpty)
+    }
+
     @Test("Given a job disabled in the override database, reload does not pre-empt its own bootstrap")
     func staleLoadStateDoesNotBlockTheRebootstrap() async {
         // reload holds a pre-bootout snapshot saying "loaded"; the guard keys off loadState,
@@ -317,5 +345,12 @@ actor FakeLaunchctl: LaunchctlRunning {
     func runPrivileged(_ arguments: [String], prompt: String) async -> CommandResult {
         invocations.append(["<privileged>"] + arguments)
         return result
+    }
+
+    /// Recorded as one invocation, which is the point: it costs one authorization prompt.
+    func runPrivilegedSequence(_ invocations: [[String]], prompt: String) async -> CommandResult {
+        self.invocations.append(["<privileged-sequence>"] + invocations.flatMap { $0 })
+        guard !script.isEmpty else { return result }
+        return script.removeFirst()
     }
 }
