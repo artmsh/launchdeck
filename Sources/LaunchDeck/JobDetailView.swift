@@ -1,0 +1,222 @@
+import LaunchDeckCore
+import SwiftUI
+
+struct JobDetailView: View {
+    @Environment(AppModel.self) private var model
+    let job: Job
+
+    enum Tab: String, CaseIterable, Identifiable {
+        case overview = "Overview"
+        case definition = "Definition"
+        case logs = "Logs"
+        var id: String { rawValue }
+    }
+
+    @State private var tab: Tab = .overview
+    @State private var pendingBootout: Job?
+
+    var body: some View {
+        VStack(spacing: 0) {
+            header
+            Divider()
+            Picker("", selection: $tab) {
+                ForEach(Tab.allCases) { Text($0.rawValue).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            .padding(10)
+
+            switch tab {
+            case .overview: OverviewTab(job: job)
+            case .definition: DefinitionTab(job: job)
+            case .logs: LogsTab(job: job)
+            }
+        }
+        .confirmationDialog(
+            "Unload \(pendingBootout?.label ?? "")?",
+            isPresented: Binding(
+                get: { pendingBootout != nil },
+                set: { if !$0 { pendingBootout = nil } }),
+            titleVisibility: .visible
+        ) {
+            Button("Unload", role: .destructive) {
+                if let target = pendingBootout {
+                    Task { await model.perform(.bootout, on: target) }
+                }
+                pendingBootout = nil
+            }
+            Button("Cancel", role: .cancel) { pendingBootout = nil }
+        } message: {
+            Text(
+                "This is an Apple-owned service. Unloading system jobs can break your login "
+                + "session, Wi-Fi, or the ability to log back in. Only continue if you know "
+                + "what this service does.")
+        }
+    }
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
+                HealthBadge(health: job.health)
+                Text(job.label)
+                    .font(.title3.weight(.semibold))
+                    .textSelection(.enabled)
+                Spacer()
+            }
+            Text(job.serviceTarget)
+                .font(.caption.monospaced())
+                .foregroundStyle(.secondary)
+                .textSelection(.enabled)
+
+            // Two rows, because they are two independent axes of launchd state and a single
+            // toggle would misrepresent what each button does.
+            HStack(spacing: 16) {
+                axis(
+                    title: "Definition",
+                    value: job.loadState.isLoaded ? "Bootstrapped" : "Not loaded"
+                ) {
+                    if job.loadState.isLoaded {
+                        Button("Unload") {
+                            if job.isAppleOwned {
+                                pendingBootout = job
+                            } else {
+                                Task { await model.perform(.bootout, on: job) }
+                            }
+                        }
+                    } else {
+                        Button("Load") {
+                            Task { await model.perform(.bootstrap, on: job) }
+                        }
+                        .disabled(!job.existsOnDisk)
+                    }
+                }
+
+                axis(
+                    title: "Override database",
+                    value: job.overrideState.rawValue.capitalized
+                ) {
+                    if job.overrideState == .disabled {
+                        Button("Enable") { Task { await model.perform(.enable, on: job) } }
+                    } else {
+                        Button("Disable") { Task { await model.perform(.disable, on: job) } }
+                    }
+                }
+
+                Spacer()
+
+                Button("Run now") { Task { await model.perform(.kickstart, on: job) } }
+                    .disabled(!job.loadState.isLoaded)
+                    .help("kickstart -k — runs immediately, ignoring the schedule")
+            }
+
+            if job.bootstrapBlockedByOverride {
+                Callout(
+                    icon: "exclamationmark.triangle.fill", tint: .orange,
+                    text:
+                        "Disabled in the override database. Loading will be refused until you "
+                        + "enable it — the two controls above are independent.")
+            }
+            if job.tier == .immutable && job.existsOnDisk {
+                Callout(
+                    icon: "lock.fill", tint: .secondary,
+                    text:
+                        "Under /System/Library. System Integrity Protection makes this "
+                        + "read-only even for root; the definition cannot be edited.")
+            }
+            if !job.existsOnDisk {
+                Callout(
+                    icon: "questionmark.circle", tint: .secondary,
+                    text:
+                        "launchd holds this definition but no plist was found in the scanned "
+                        + "directories — it was submitted programmatically by another process.")
+            }
+        }
+        .padding(14)
+    }
+
+    @ViewBuilder
+    private func axis(
+        title: String, value: String, @ViewBuilder control: () -> some View
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title).font(.caption).foregroundStyle(.secondary)
+            HStack(spacing: 8) {
+                Text(value).font(.callout.weight(.medium))
+                control()
+            }
+        }
+    }
+}
+
+struct Callout: View {
+    let icon: String
+    let tint: Color
+    let text: String
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 6) {
+            Image(systemName: icon).foregroundStyle(tint)
+            Text(text).font(.callout).fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(8)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(tint.opacity(0.1), in: .rect(cornerRadius: 6))
+    }
+}
+
+struct OverviewTab: View {
+    @Environment(AppModel.self) private var model
+    let job: Job
+
+    @State private var rawPrint = ""
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                if let url = job.plistURL {
+                    LabeledContent("Plist") {
+                        HStack {
+                            Text(url.path(percentEncoded: false))
+                                .font(.callout.monospaced())
+                                .textSelection(.enabled)
+                            Button("Reveal") {
+                                NSWorkspace.shared.activateFileViewerSelecting([url])
+                            }
+                            .buttonStyle(.link)
+                        }
+                    }
+                }
+                if case .loaded(let pid, let status) = job.loadState {
+                    LabeledContent("PID", value: pid.map(String.init) ?? "not executing")
+                    LabeledContent(
+                        "Last exit", value: status.map(String.init) ?? "has not run this boot")
+                }
+                LabeledContent("Privilege", value: tierDescription)
+
+                Text("launchctl print \(job.serviceTarget)")
+                    .font(.caption.monospaced())
+                    .foregroundStyle(.secondary)
+                Text(rawPrint.isEmpty ? "Loading…" : rawPrint)
+                    .font(.caption.monospaced())
+                    .textSelection(.enabled)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(8)
+                    .background(.quaternary.opacity(0.4), in: .rect(cornerRadius: 6))
+            }
+            .padding(14)
+        }
+        .task(id: job.id) { rawPrint = await model.rawPrint(job) }
+    }
+
+    private var tierDescription: String {
+        switch job.tier {
+        case .userWritable: return "Editable — user-owned"
+        case .rootWritable: return "Editable with an administrator prompt"
+        case .immutable: return "Read-only — protected by SIP"
+        }
+    }
+}
+
+#if canImport(AppKit)
+import AppKit
+#endif

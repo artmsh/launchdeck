@@ -1,0 +1,27 @@
+
+	disabled services = {
+		"com.apple.ManagedClientAgent.enrollagent" => disabled
+		"com.ollama.ollama" => enabled
+		"com.jcode.hotkey" => enabled
+		"com.openssh.sshd" => enabled
+		"homebrew.mxcl.moshi-hook" => enabled
+		"com.apple.Siri.agent" => enabled
+		"org.pqrs.service.agent.Karabiner-Menu" => enabled
+		"com.art.slack-triage" => enabled
+		"com.art.slack-investigate" => enabled
+		"com.spotify.client.startuphelper" => enabled
+		"com.apple.weather.menu" => enabled
+		"com.apple.FolderActionsDispatcher" => disabled
+		"homebrew.mxcl.postgresql@17" => enabled
+		"homebrew.mxcl.tailscale" => enabled
+		"org.pqrs.service.agent.karabiner_console_user_server" => enabled
+		"org.pqrs.service.agent.Karabiner-NotificationWindow" => enabled
+		"app.monitorcontrol.MonitorControlHelper" => enabled
+		"com.spotify.client-launcher" => enabled
+		"com.rileytestut.AltServer-LaunchAtLoginHelper" => enabled
+		"com.apple.appleseed.seedusaged.postinstall" => disabled
+		"homebrew.mxcl.beszel-agent" => enabled
+		"com.apple.ScriptMenuApp" => disabled
+		"org.pqrs.service.agent.karabiner_session_monitor" => enabled
+		"org.pqrs.service.agent.Karabiner-Core-Service-rev2" => enabled
+	}

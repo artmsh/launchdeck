@@ -1,0 +1,114 @@
+import Foundation
+
+/// The two independent axes a user can move.
+///
+/// They are genuinely separate operations in launchd: `bootstrap`/`bootout` load and unload
+/// without touching the override database, and `enable`/`disable` write the override database
+/// without loading or unloading. A single "Enable" toggle would be ambiguous.
+public enum JobOperation: Sendable {
+    /// Load the definition into the domain. Requires the plist to exist on disk.
+    case bootstrap
+    /// Unload the definition. Survives only until the next login/boot re-scans the directory.
+    case bootout
+    /// Clear the override-database block. Does not load anything.
+    case enable
+    /// Write an override-database block. Persists across reboots; does not unload.
+    case disable
+    /// Run now, regardless of schedule.
+    case kickstart
+
+    public var verb: String {
+        switch self {
+        case .bootstrap: return "bootstrap"
+        case .bootout: return "bootout"
+        case .enable: return "enable"
+        case .disable: return "disable"
+        case .kickstart: return "kickstart"
+        }
+    }
+
+    public var affectsOverrideDatabase: Bool {
+        self == .enable || self == .disable
+    }
+}
+
+public struct OperationOutcome: Sendable {
+    public let succeeded: Bool
+    public let message: String
+    public init(succeeded: Bool, message: String) {
+        self.succeeded = succeeded
+        self.message = message
+    }
+}
+
+public struct JobController: Sendable {
+    private let launchctl: LaunchctlRunning
+
+    public init(launchctl: LaunchctlRunning) {
+        self.launchctl = launchctl
+    }
+
+    /// Builds the argv for an operation. `bootstrap` is the odd one out: it takes a domain
+    /// plus a *path*, where every other subcommand takes a service target.
+    public static func arguments(for operation: JobOperation, job: Job) -> [String]? {
+        switch operation {
+        case .bootstrap:
+            guard let url = job.plistURL else { return nil }
+            return ["bootstrap", job.domain.target, url.path(percentEncoded: false)]
+        case .bootout:
+            return ["bootout", job.serviceTarget]
+        case .enable:
+            return ["enable", job.serviceTarget]
+        case .disable:
+            return ["disable", job.serviceTarget]
+        case .kickstart:
+            return ["kickstart", "-k", job.serviceTarget]
+        }
+    }
+
+    /// `true` when the operation must go through an administrator prompt.
+    ///
+    /// The system domain is root-owned regardless of where the plist lives, so a system-domain
+    /// operation needs authorization even for an otherwise user-readable file.
+    public static func needsPrivilege(for job: Job) -> Bool {
+        job.domain == .system
+    }
+
+    public func perform(_ operation: JobOperation, on job: Job) async -> OperationOutcome {
+        guard let arguments = Self.arguments(for: operation, job: job) else {
+            return OperationOutcome(
+                succeeded: false,
+                message:
+                    "\(job.label) has no plist on disk, so there is nothing to bootstrap. "
+                    + "It was submitted programmatically by another process.")
+        }
+        if operation == .bootstrap && job.bootstrapBlockedByOverride {
+            return OperationOutcome(
+                succeeded: false,
+                message:
+                    "\(job.label) is disabled in the override database. Enable it first — "
+                    + "bootstrap on a disabled service is refused by launchd.")
+        }
+
+        let result: CommandResult
+        if Self.needsPrivilege(for: job) {
+            result = await launchctl.runPrivileged(
+                arguments, prompt: "LaunchDeck needs to \(operation.verb) \(job.label).")
+        } else {
+            result = await launchctl.run(arguments)
+        }
+        return OperationOutcome(
+            succeeded: result.succeeded,
+            message: result.succeeded
+                ? "\(operation.verb) \(job.label): ok" : result.message)
+    }
+
+    /// Saving a plist for a *loaded* job is a no-op on its own — launchd holds the definition
+    /// it was bootstrapped with and never re-reads the file. Any save has to cycle the job or
+    /// the UI is lying about what took effect.
+    public func reload(_ job: Job) async -> OperationOutcome {
+        let out = await perform(.bootout, on: job)
+        guard out.succeeded || out.message.contains("No such process") else { return out }
+        return await perform(.bootstrap, on: job)
+    }
+}

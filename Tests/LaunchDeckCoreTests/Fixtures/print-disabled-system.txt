@@ -1,0 +1,17 @@
+
+	disabled services = {
+		"com.apple.CSCSupportd" => disabled
+		"com.apple.mdmclient.daemon.runatboot" => disabled
+		"com.apple.ftpd" => disabled
+		"com.openssh.sshd" => enabled
+		"org.pqrs.service.daemon.Karabiner-VirtualHIDDevice-Daemon" => enabled
+		"com.apple.dhcp6d" => enabled
+		"org.xquartz.privileged_startx" => enabled
+		"com.apple.bootpd" => disabled
+		"com.bitgapp.eqmac.helper" => enabled
+		"homebrew.mxcl.tailscale" => enabled
+		"org.pqrs.service.daemon.Karabiner-Core-Service" => enabled
+		"homebrew.mxcl.et" => enabled
+		"com.soma-zone.LaunchControl.Helper" => enabled
+		"com.apple.ftp-proxy" => enabled
+	}
