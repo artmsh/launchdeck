@@ -14,9 +14,11 @@ struct ContentView: View {
                             HStack {
                                 Text(filter.rawValue)
                                 Spacer()
-                                Text("\(model.counts(for: filter))")
-                                    .foregroundStyle(.secondary)
-                                    .monospacedDigit()
+                                if filter != .crontab {
+                                    Text("\(model.counts(for: filter))")
+                                        .foregroundStyle(.secondary)
+                                        .monospacedDigit()
+                                }
                             }
                         } icon: {
                             Image(systemName: icon(for: filter))
@@ -27,10 +29,18 @@ struct ContentView: View {
             }
             .navigationSplitViewColumnWidth(min: 200, ideal: 220)
         } content: {
-            JobListView()
-                .navigationSplitViewColumnWidth(min: 320, ideal: 380)
+            Group {
+                if model.filter == .crontab {
+                    Label("Current user’s crontab", systemImage: "calendar.badge.clock")
+                } else {
+                    JobListView()
+                }
+            }
+            .navigationSplitViewColumnWidth(min: 320, ideal: 380)
         } detail: {
-            if let job = model.selectedJob {
+            if model.filter == .crontab {
+                CrontabView(model: model.crontab)
+            } else if let job = model.selectedJob {
                 // No .id(job.id) here: that would rebuild JobDetailView's identity on
                 // every selection change and reset the Overview/Definition/Logs tab
                 // picker back to Overview. Each tab already re-keys its own async
@@ -59,6 +69,7 @@ struct ContentView: View {
 
     private func icon(for filter: AppModel.Filter) -> String {
         switch filter {
+        case .crontab: return "calendar.badge.clock"
         case .all: return "square.grid.2x2"
         case .userAgents: return "person"
         case .globalAgents: return "person.2"
@@ -89,7 +100,7 @@ struct StatusBar: View {
                     .lineLimit(2)
                     .textSelection(.enabled)
             } else {
-                Text("\(model.visibleJobs.count) jobs")
+                Text(model.filter == .crontab ? "User crontab" : "\(model.visibleJobs.count) jobs")
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }

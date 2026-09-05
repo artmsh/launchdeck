@@ -14,6 +14,7 @@ struct JobDetailView: View {
 
     @State private var tab: Tab = .overview
     @State private var pendingBootout: Job?
+    @State private var pendingDisable: Job?
     @State private var confirmRestart = false
 
     var body: some View {
@@ -53,6 +54,26 @@ struct JobDetailView: View {
                 + "session, Wi-Fi, or the ability to log back in. Only continue if you know "
                 + "what this service does.")
         }
+        .confirmationDialog(
+            "Disable and unload \(pendingDisable?.label ?? "")?",
+            isPresented: Binding(
+                get: { pendingDisable != nil },
+                set: { if !$0 { pendingDisable = nil } }),
+            titleVisibility: .visible
+        ) {
+            Button("Disable and unload", role: .destructive) {
+                if let target = pendingDisable {
+                    Task { await model.setEnabled(false, on: target) }
+                }
+                pendingDisable = nil
+            }
+            Button("Cancel", role: .cancel) { pendingDisable = nil }
+        } message: {
+            Text(
+                "This is an Apple-owned service. Disabling it can break your login session, "
+                + "Wi-Fi, or the ability to log back in. Only continue if you know what this "
+                + "service does.")
+        }
     }
 
     private var header: some View {
@@ -69,8 +90,8 @@ struct JobDetailView: View {
                 .foregroundStyle(.secondary)
                 .textSelection(.enabled)
 
-            // Two rows, because they are two independent axes of launchd state and a single
-            // toggle would misrepresent what each button does.
+            // State remains visible as two axes, but Enable/Disable moves both axes so the
+            // service's real runtime state matches the user's intent.
             HStack(spacing: 16) {
                 axis(
                     title: "Definition",
@@ -97,9 +118,15 @@ struct JobDetailView: View {
                     value: job.overrideState.rawValue.capitalized
                 ) {
                     if job.overrideState == .disabled {
-                        Button("Enable") { Task { await model.perform(.enable, on: job) } }
+                        Button("Enable") { Task { await model.setEnabled(true, on: job) } }
                     } else {
-                        Button("Disable") { Task { await model.perform(.disable, on: job) } }
+                        Button("Disable") {
+                            if job.isAppleOwned {
+                                pendingDisable = job
+                            } else {
+                                Task { await model.setEnabled(false, on: job) }
+                            }
+                        }
                     }
                 }
 
@@ -135,8 +162,8 @@ struct JobDetailView: View {
                 Callout(
                     icon: "exclamationmark.triangle.fill", tint: .orange,
                     text:
-                        "Disabled in the override database. Loading will be refused until you "
-                        + "enable it — the two controls above are independent.")
+                        "Disabled in the override database. Enable will clear the override and "
+                        + "load the definition from disk.")
             }
             if job.tier == .immutable && job.existsOnDisk {
                 Callout(

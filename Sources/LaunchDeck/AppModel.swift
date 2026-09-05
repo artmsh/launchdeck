@@ -14,10 +14,12 @@ final class AppModel {
         case systemAgents = "System Agents"
         case systemDaemons = "System Daemons"
         case problems = "Needs attention"
+        case crontab = "User Crontab"
 
         var id: String { rawValue }
     }
 
+    let crontab = CrontabModel()
     private(set) var jobs: [Job] = []
     private(set) var isLoading = false
     var searchText = ""
@@ -63,6 +65,8 @@ final class AppModel {
     /// evaluation and spun SwiftUI in an endless invalidation loop.
     private func matches(_ job: Job, _ filter: Filter) -> Bool {
         switch filter {
+        case .crontab:
+            return false
         case .all:
             return true
         case .problems:
@@ -91,6 +95,14 @@ final class AppModel {
     }
 
     func refresh() async {
+        if filter == .crontab {
+            guard !crontab.isDirty else {
+                report(error: "Save your crontab edits first, or use Reload to discard them.")
+                return
+            }
+            await crontab.load()
+            return
+        }
         isLoading = true
         defer { isLoading = false }
         jobs = await repository.loadJobs()
@@ -105,6 +117,11 @@ final class AppModel {
     func perform(_ operation: JobOperation, on job: Job) async {
         let outcome = await controller.perform(operation, on: job)
         report(outcome)
+        await refresh()
+    }
+
+    func setEnabled(_ enabled: Bool, on job: Job) async {
+        report(await controller.setEnabled(enabled, on: job))
         await refresh()
     }
 

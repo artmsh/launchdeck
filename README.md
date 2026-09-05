@@ -1,10 +1,10 @@
 # LaunchDeck
 
 A native macOS app for browsing, editing and controlling launchd jobs — user agents,
-global agents/daemons, and the read-only system ones.
+global agents/daemons, and the read-only system ones — plus the current user’s crontab.
 
 ```
-swift test                      # 74 tests
+swift test                      # core tests
 ./packaging/bundle.sh release   # -> LaunchDeck.app
 open LaunchDeck.app
 ```
@@ -20,9 +20,10 @@ Most launchd GUIs (and most mental models) treat a job as on/off. It isn't. Ther
 | **bootstrapped** | `launchctl list` / `print <domain>` | `bootstrap` / `bootout` |
 | **disabled** | the override database, `launchctl print-disabled <domain>` | `enable` / `disable` |
 
-`bootstrap`/`bootout` do **not** touch the override database. `enable`/`disable` do **not**
-load or unload anything. So the detail pane shows two separate controls rather than one
-toggle, because one toggle would have to lie about which axis it moves.
+At the `launchctl` level, `bootstrap`/`bootout` do **not** touch the override database and
+`enable`/`disable` do **not** load or unload anything. LaunchDeck shows both facts separately,
+but its user-facing Enable/Disable actions deliberately move both axes: Disable writes the
+override and unloads; Enable clears the override and loads the plist from disk.
 
 The plist's legacy `Disabled` key is **not** the source of truth (hasn't been since ~10.10);
 the app warns when it sees one.
@@ -136,3 +137,21 @@ plus one `@Observable` model.
 contractual**, so parsers are tested against fixtures captured from a real machine
 (`Tests/LaunchDeckCoreTests/Fixtures/`) — recapture them when a macOS release breaks parsing.
 `launchctl print` output is shown in the UI as raw text only; nothing is parsed out of it.
+
+## Crontab
+
+Choose **User Crontab** to view, create, or edit the current user’s complete crontab.
+The text editor preserves comments, environment assignments, and cron schedules such as
+`@reboot`. Comment out a job with `#` to disable it, or remove its line to delete it.
+Saving an empty definition clears all scheduled entries. Saves take effect without a reload.
+
+LaunchDeck reads with `/usr/bin/crontab -l` and installs a private temporary file through
+`crontab`, which validates the definition before replacing the installed schedule. Failed
+reads are shown as errors; only the explicit “no crontab” response opens a new empty definition.
+Failed saves retain your edits. Before saving, LaunchDeck checks for external changes and
+refuses to overwrite a changed definition. This is a best-effort check: the command provides
+no atomic compare-and-swap. Unsaved drafts survive switching sidebar sections; Reload asks
+before discarding them.
+
+This section manages only the current user’s crontab, not root’s or `/etc/crontab`. Cron
+does not provide the per-job runtime state and log metadata available for launchd jobs.

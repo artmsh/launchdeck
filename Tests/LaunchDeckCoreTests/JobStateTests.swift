@@ -222,6 +222,51 @@ struct BootstrapRefusal {
     }
 }
 
+@Suite("user-facing enabled state")
+struct EnabledState {
+    @Test("Disable persists the override and unloads a loaded job")
+    func disableAndUnload() async {
+        let fake = FakeLaunchctl()
+        let outcome = await JobController(launchctl: fake).setEnabled(
+            false, on: job(loadState: .loaded(pid: 9, lastExitStatus: 0)))
+
+        #expect(outcome.succeeded == true)
+        #expect(await fake.invocations.map { $0.first } == ["disable", "bootout"])
+    }
+
+    @Test("Enable clears the override before loading an unloaded job")
+    func enableAndLoad() async {
+        let fake = FakeLaunchctl()
+        let outcome = await JobController(launchctl: fake).setEnabled(
+            true, on: job(loadState: .notLoaded, overrideState: .disabled))
+
+        #expect(outcome.succeeded == true)
+        #expect(await fake.invocations.map { $0.first } == ["enable", "bootstrap"])
+    }
+
+    @Test("Enable does not restart a job that is already loaded")
+    func enableLoadedJob() async {
+        let fake = FakeLaunchctl()
+        _ = await JobController(launchctl: fake).setEnabled(
+            true, on: job(loadState: .loaded(pid: 9, lastExitStatus: 0), overrideState: .disabled))
+
+        #expect(await fake.invocations.map { $0.first } == ["enable"])
+    }
+
+    @Test("A system job changes both axes with one authorization")
+    func privilegedDisableIsOneAuthorization() async {
+        let fake = FakeLaunchctl()
+        _ = await JobController(launchctl: fake).setEnabled(
+            false,
+            on: job(domain: .system, loadState: .loaded(pid: 9, lastExitStatus: 0)))
+
+        let calls = await fake.invocations
+        #expect(calls.count == 1)
+        #expect(calls[0].first == "<privileged-sequence>")
+        #expect(calls[0].contains("disable") && calls[0].contains("bootout"))
+    }
+}
+
 @Suite("Apple-owned guard")
 struct AppleOwnedGuard {
     @Test("Given an Apple label, it is flagged so the UI can require a typed confirmation")

@@ -103,6 +103,41 @@ public struct JobController: Sendable {
                 ? "\(operation.verb) \(job.label): ok" : result.message)
     }
 
+    /// Applies the user-facing enabled state to both launchd axes. `launchctl enable` and
+    /// `disable` only update the override database; on their own they leave an already loaded
+    /// job running (or an enabled job unloaded), which is surprising for an Enable/Disable UI.
+    public func setEnabled(_ enabled: Bool, on job: Job) async -> OperationOutcome {
+        var commands = [[enabled ? "enable" : "disable", job.serviceTarget]]
+        if enabled, !job.loadState.isLoaded, let url = job.plistURL {
+            commands.append(["bootstrap", job.domain.target, url.path(percentEncoded: false)])
+        } else if !enabled, job.loadState.isLoaded {
+            commands.append(["bootout", job.serviceTarget])
+        }
+
+        let result: CommandResult
+        if Self.needsPrivilege(for: job), commands.count > 1 {
+            result = await launchctl.runPrivilegedSequence(
+                commands,
+                prompt: "LaunchDeck needs to \(enabled ? "enable" : "disable") \(job.label).")
+        } else if Self.needsPrivilege(for: job) {
+            result = await launchctl.runPrivileged(
+                commands[0],
+                prompt: "LaunchDeck needs to \(enabled ? "enable" : "disable") \(job.label).")
+        } else {
+            var last = CommandResult(exitCode: 0, stdout: "", stderr: "")
+            for command in commands {
+                last = await launchctl.run(command)
+                if !last.succeeded { break }
+            }
+            result = last
+        }
+
+        let verb = enabled ? "enable" : "disable"
+        return OperationOutcome(
+            succeeded: result.succeeded,
+            message: result.succeeded ? "\(verb) \(job.label): ok" : result.message)
+    }
+
     /// Saving a plist for a *loaded* job is a no-op on its own — launchd holds the definition
     /// it was bootstrapped with and never re-reads the file. Any save has to cycle the job or
     /// the UI is lying about what took effect.
