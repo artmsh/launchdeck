@@ -1,0 +1,2 @@
+# captured 2026-09-09: ssh -o BatchMode=yes -o ConnectTimeout=6 -o Port=1 -- 127.0.0.1 true  (rc 255)
+ssh: connect to host 127.0.0.1 port 1: Connection refused

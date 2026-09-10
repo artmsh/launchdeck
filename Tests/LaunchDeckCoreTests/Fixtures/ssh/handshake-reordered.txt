@@ -1,0 +1,10 @@
+# SYNTHESISED: handshake-nixos.txt with its lines reversed, to prove the parser keys on the
+# name and never on the line number.
+echo=a b|c"d|e'f|$HOME|`id`|$(id)|k;rm -rf /|*|~|i\j|!x|ünïcode
+tool.journalctl=/run/current-system/sw/bin/journalctl
+tool.systemctl=/run/current-system/sw/bin/systemctl
+sudo.nopasswd=yes
+sudo=/run/wrappers/bin/sudo
+uname=Linux
+user=root
+uid=0

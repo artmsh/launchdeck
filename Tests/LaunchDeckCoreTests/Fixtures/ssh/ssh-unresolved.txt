@@ -1,0 +1,2 @@
+# captured 2026-09-09: ssh -o BatchMode=yes -o ConnectTimeout=6 -- no-such-host-alias-xyz true  (rc 255)
+ssh: Could not resolve hostname no-such-host-alias-xyz: nodename nor servname provided, or not known

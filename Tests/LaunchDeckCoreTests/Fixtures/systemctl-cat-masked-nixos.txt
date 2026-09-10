@@ -1,0 +1,1 @@
+# Unit console-getty.service is masked.

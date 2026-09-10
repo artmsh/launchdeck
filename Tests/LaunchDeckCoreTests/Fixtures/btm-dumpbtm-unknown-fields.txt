@@ -1,0 +1,22 @@
+========================
+ Records for UID 501 : B2D78C87-D85A-446A-8586-03C638E0182E
+========================
+
+ ServiceManagement migrated: true
+ LaunchServices registered: true
+
+ Items:
+
+ #2:
+                 UUID: 68417BCC-3081-4CC7-B623-D6639F8B092B
+                 Name: beszel-agent-launcher
+       Developer Name: (null)
+                 Type: quantum agent (0x99999)
+                Flags: [ legacy ] (0x1)
+          Disposition: [quarantined, allowed, notified] (0x99)
+           Identifier: 8.homebrew.mxcl.beszel-agent
+                  URL: file:///Users/art/Library/LaunchAgents/homebrew.mxcl.beszel-agent.plist
+      Executable Path: /opt/homebrew/opt/beszel-agent/bin/beszel-agent-launcher
+           Generation: 1
+    Provenance Chain: signed by X
+    Parent Identifier: Unknown Developer

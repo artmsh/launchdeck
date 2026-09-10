@@ -1,0 +1,5 @@
+# SYNTHESISED: handshake-nixos.txt cut after three lines, standing for a round trip that
+# died mid-stream. tool.systemctl is ABSENT, which must read as unknown, never as absent-tool.
+uid=0
+user=root
+uname=Linux

@@ -1,0 +1,2 @@
+# captured 2026-09-09: ssh -o PubkeyAuthentication=no -o PreferredAuthentications=password -- nixos true  (rc 255)
+root@nixos.example: Permission denied (publickey,keyboard-interactive).

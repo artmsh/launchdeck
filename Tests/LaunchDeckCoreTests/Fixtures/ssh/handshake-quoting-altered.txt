@@ -1,0 +1,10 @@
+# SYNTHESISED: handshake-nixos.txt with ONE byte of the echo round trip changed (the first
+# 'a' dropped), standing for a login shell that does not implement POSIX single quoting.
+uid=0
+user=root
+uname=Linux
+sudo=/run/wrappers/bin/sudo
+sudo.nopasswd=yes
+tool.systemctl=/run/current-system/sw/bin/systemctl
+tool.journalctl=/run/current-system/sw/bin/journalctl
+echo= b|c"d|e'f|$HOME|`id`|$(id)|k;rm -rf /|*|~|i\j|!x|ünïcode

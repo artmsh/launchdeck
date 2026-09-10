@@ -5,13 +5,21 @@ import SwiftUI
 @main
 struct LaunchDeckApp: App {
     @State private var model = AppModel()
+    @State private var showsHosts = false
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
 
     var body: some Scene {
         Window("LaunchDeck", id: "main") {
             ContentView()
                 .environment(model)
-                .task { await model.refresh() }
+                .sheet(isPresented: $showsHosts) {
+                    HostsSettingsView().environment(model)
+                }
+                .task { await model.refreshAll() }
+                // A sibling task, never awaited by the one above: `sfltool dumpbtm` has been
+                // measured writing nothing for 90 seconds, and the launchd list must not wait
+                // behind it.
+                .task { await model.refreshBackgroundItems() }
         }
         .defaultSize(width: 1180, height: 720)
         .commands {
@@ -20,6 +28,7 @@ struct LaunchDeckApp: App {
                     Task { await model.refresh() }
                 }
                 .keyboardShortcut("r")
+                Button("Hosts…") { showsHosts = true }
             }
         }
     }
@@ -30,6 +39,8 @@ struct LaunchDeckApp: App {
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.regular)
+        // Before activation, so the window never flashes the system appearance on the way up.
+        Theme.applyAppAppearance()
         NSApp.activate(ignoringOtherApps: true)
     }
 

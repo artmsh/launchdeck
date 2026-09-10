@@ -1,0 +1,11 @@
+# SYNTHESISED from handshake-nixos.txt (real capture): the two tool lines emptied, to stand
+# for a Linux host with no systemd. Key present with an empty value = we asked and it is
+# not there; that is NOT the same as the key being absent.
+uid=0
+user=root
+uname=Linux
+sudo=/run/wrappers/bin/sudo
+sudo.nopasswd=yes
+tool.systemctl=
+tool.journalctl=
+echo=a b|c"d|e'f|$HOME|`id`|$(id)|k;rm -rf /|*|~|i\j|!x|ünïcode

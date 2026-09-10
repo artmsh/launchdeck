@@ -8,11 +8,20 @@ public enum LogSource: Hashable, Sendable, Identifiable {
     /// "Service could not initialize", "bad ownership/permissions" and spawn failures appear —
     /// they never reach the job's own stdout, because the job never started.
     case unifiedLog(label: String)
+    /// One unit's journal on a remote host. `sshArguments` is the COMPLETE argv after
+    /// `/usr/bin/ssh`, built by `SSHArguments.build`, so this case carries no opinion about how
+    /// the host is reached; `journalctlPath` is carried because the handshake resolved it and the
+    /// Logs tab shows which binary produced the lines.
+    case journal(
+        host: HostID, scope: SystemdScope, unit: String, journalctlPath: String,
+        sshArguments: [String])
 
     public var id: String {
         switch self {
         case .file(let url): return "file:\(url.path(percentEncoded: false))"
         case .unifiedLog(let label): return "oslog:\(label)"
+        case .journal(let host, let scope, let unit, _, _):
+            return "journal:\(host.token):\(scope.identifier):\(unit)"
         }
     }
 
@@ -20,7 +29,20 @@ public enum LogSource: Hashable, Sendable, Identifiable {
         switch self {
         case .file(let url): return url.lastPathComponent
         case .unifiedLog: return "launchd (system log)"
+        case .journal(_, _, let unit, _, _): return "journal (\(unit))"
         }
+    }
+
+    /// journalctl's own commentary, which it interleaves with log lines: `-- No entries --`,
+    /// `-- Journal begins at … --`, `-- Boot <id> --`, `-- Reboot --`. It is not content the unit
+    /// wrote, so the Logs tab renders it as the tool speaking rather than as a log line.
+    public static func isJournalMetaLine(_ line: String) -> Bool {
+        let trimmed = line.trimmingCharacters(in: .whitespaces)
+        // A journal line always starts with its timestamp, so the `--` opener is unambiguous.
+        // `--- something ---` is a capture-script separator, not journalctl, and is not matched.
+        guard trimmed.hasPrefix("-- ") else { return false }
+        return trimmed.hasSuffix(" --") || trimmed.hasPrefix("-- Journal begins at")
+            || trimmed.hasPrefix("-- Logs begin at")
     }
 
     /// The declared log files for a job, deduplicated — stdout and stderr very often point at
@@ -52,6 +74,10 @@ public enum LogSource: Hashable, Sendable, Identifiable {
                         + "AND eventMessage CONTAINS \"\(label)\"",
                 ]
             )
+        case .journal(_, _, _, _, let sshArguments):
+            // `.journal` is only ever built for a remote host — there is no systemd on this Mac —
+            // and `sshArguments` already carries the options, the alias and the remote command.
+            return ("/usr/bin/ssh", sshArguments)
         }
     }
 }

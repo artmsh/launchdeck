@@ -52,10 +52,12 @@ struct CrontabView: View {
     @State private var confirmReload = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Theme.Space.md) {
             HStack {
-                Text("User Crontab").font(.title2)
-                if model.isDirty { Text("Edited").foregroundStyle(.secondary) }
+                Text("User Crontab").font(Theme.displaySm).foregroundStyle(Theme.ink)
+                if model.isDirty {
+                    Text("Edited").font(Theme.captionStrong).foregroundStyle(Theme.warning)
+                }
                 Spacer()
                 if model.isBusy { ProgressView().controlSize(.small) }
                 Button("Reload") {
@@ -63,27 +65,37 @@ struct CrontabView: View {
                     else { Task { await model.load() } }
                 }
                 .disabled(model.isBusy)
+                .buttonStyle(OutlineButtonStyle())
+                // Default action, but no emerald fill: this writes the live crontab.
                 Button("Save") { Task { await model.save() } }
                     .disabled(model.isBusy || !model.isDirty)
+                    .buttonStyle(OutlineButtonStyle())
             }
             Text("Current user’s schedule. Use # to comment out a job. Saving applies changes immediately.")
-                .foregroundStyle(.secondary)
+                .font(Theme.bodySm)
+                .foregroundStyle(Theme.body)
             Text("minute  hour  day-of-month  month  day-of-week  command\nExample: 0 9 * * 1-5 /path/to/script")
-                .font(.system(.caption, design: .monospaced))
-                .textSelection(.enabled)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .codeBlock()
             if let message = model.message {
                 Text(message)
-                    .foregroundStyle(model.isError ? .red : .secondary)
+                    .font(Theme.bodySm)
+                    .foregroundStyle(model.isError ? Theme.failure : Theme.body)
                     .textSelection(.enabled)
             }
             TextEditor(text: $model.text)
-                .font(.system(.body, design: .monospaced))
+                .font(Theme.code)
+                .foregroundStyle(Theme.codeInk)
+                .tint(Theme.ink)
+                .scrollContentBackground(.hidden)
+                .background(Theme.canvasSoft)
                 .disabled(model.isBusy || model.snapshot == nil)
                 .accessibilityLabel("Crontab definition")
             Text("Cron does not expose per-job running state or log paths. This editor manages your user crontab only.")
-                .font(.caption).foregroundStyle(.secondary)
+                .font(Theme.caption)
+                .foregroundStyle(Theme.body)
         }
-        .padding()
+        .padding(Theme.Space.lg)
         .task { if model.snapshot == nil { await model.load() } }
         .confirmationDialog("Discard unsaved crontab edits?", isPresented: $confirmReload) {
             Button("Discard and reload", role: .destructive) { Task { await model.load() } }

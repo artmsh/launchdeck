@@ -1,0 +1,11 @@
+# SYNTHESISED from handshake-nixos.txt (real capture): uid/user rewritten to a non-root
+# login, because no non-root host was reachable on 2026-09-09. Every other line, including
+# the NixOS tool paths, is the live capture.
+uid=1000
+user=art
+uname=Linux
+sudo=/run/wrappers/bin/sudo
+sudo.nopasswd=yes
+tool.systemctl=/run/current-system/sw/bin/systemctl
+tool.journalctl=/run/current-system/sw/bin/journalctl
+echo=a b|c"d|e'f|$HOME|`id`|$(id)|k;rm -rf /|*|~|i\j|!x|ünïcode

@@ -20,13 +20,15 @@ struct JobDetailView: View {
     var body: some View {
         VStack(spacing: 0) {
             header
-            Divider()
+            HairlineRule()
+            // Left native. Rebuilding a segmented control as a custom pill row costs keyboard
+            // navigation and VoiceOver behaviour for a cosmetic gain.
             Picker("", selection: $tab) {
                 ForEach(Tab.allCases) { Text($0.rawValue).tag($0) }
             }
             .pickerStyle(.segmented)
             .labelsHidden()
-            .padding(10)
+            .padding(Theme.Space.md)
 
             switch tab {
             case .overview: OverviewTab(job: job)
@@ -77,22 +79,21 @@ struct JobDetailView: View {
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
-                HealthBadge(health: job.health)
+        VStack(alignment: .leading, spacing: Theme.Space.md) {
+            HStack(spacing: Theme.Space.sm) {
+                HealthBadge(health: job.health.serviceHealth)
                 Text(job.label)
-                    .font(.title3.weight(.semibold))
+                    .font(Theme.displayXs)
+                    .foregroundStyle(Theme.ink)
                     .textSelection(.enabled)
                 Spacer()
             }
             Text(job.serviceTarget)
-                .font(.caption.monospaced())
-                .foregroundStyle(.secondary)
-                .textSelection(.enabled)
+                .codeChip()
 
             // State remains visible as two axes, but Enable/Disable moves both axes so the
             // service's real runtime state matches the user's intent.
-            HStack(spacing: 16) {
+            HStack(spacing: Theme.Space.lg) {
                 axis(
                     title: "Definition",
                     value: job.loadState.isLoaded ? "Bootstrapped" : "Not loaded"
@@ -105,11 +106,13 @@ struct JobDetailView: View {
                                 Task { await model.perform(.bootout, on: job) }
                             }
                         }
+                        .buttonStyle(OutlineButtonStyle())
                     } else {
                         Button("Load") {
                             Task { await model.perform(.bootstrap, on: job) }
                         }
                         .disabled(!job.existsOnDisk)
+                        .buttonStyle(OutlineButtonStyle())
                     }
                 }
 
@@ -119,6 +122,7 @@ struct JobDetailView: View {
                 ) {
                     if job.overrideState == .disabled {
                         Button("Enable") { Task { await model.setEnabled(true, on: job) } }
+                            .buttonStyle(OutlineButtonStyle())
                     } else {
                         Button("Disable") {
                             if job.isAppleOwned {
@@ -127,6 +131,27 @@ struct JobDetailView: View {
                                 Task { await model.setEnabled(false, on: job) }
                             }
                         }
+                        .buttonStyle(OutlineButtonStyle())
+                    }
+                }
+
+                // The third switch, and the only one launchctl cannot see. `.noRecord` is "Not
+                // listed", never "Enabled": almost every Apple daemon is in that state, and
+                // badging it would drown the records where the two sources really disagree.
+                axis(
+                    title: "Login Items & Extensions",
+                    value: btmVerdict.axisValue,
+                    valueTint: btmVerdict.isDisagreement ? Theme.warning : Theme.ink
+                ) {
+                    switch btmVerdict {
+                    case .sourceUnavailable:
+                        Button("Retry") { Task { await model.refreshBackgroundItems() } }
+                            .buttonStyle(OutlineButtonStyle())
+                    case .noRecord:
+                        EmptyView()
+                    case .agrees, .disagrees, .dispositionUnknown:
+                        Button("Open in Settings") { model.openLoginItemsSettings() }
+                            .buttonStyle(OutlineButtonStyle())
                     }
                 }
 
@@ -141,6 +166,7 @@ struct JobDetailView: View {
                         Task { await model.perform(.kickstart, on: job) }
                     }
                 }
+                .buttonStyle(OutlineButtonStyle())
                 .disabled(!job.loadState.isLoaded)
                 .help("kickstart -k — runs immediately, ignoring the schedule")
                 .confirmationDialog(
@@ -160,37 +186,68 @@ struct JobDetailView: View {
 
             if job.bootstrapBlockedByOverride {
                 Callout(
-                    icon: "exclamationmark.triangle.fill", tint: .orange,
+                    icon: "exclamationmark.triangle.fill", tint: Theme.warning,
                     text:
                         "Disabled in the override database. Enable will clear the override and "
                         + "load the definition from disk.")
             }
             if job.tier == .immutable && job.existsOnDisk {
                 Callout(
-                    icon: "lock.fill", tint: .secondary,
+                    icon: "lock.fill", tint: Theme.mute,
                     text:
                         "Under /System/Library. System Integrity Protection makes this "
                         + "read-only even for root; the definition cannot be edited.")
             }
             if !job.existsOnDisk {
                 Callout(
-                    icon: "questionmark.circle", tint: .secondary,
+                    icon: "questionmark.circle", tint: Theme.mute,
                     text:
                         "launchd holds this definition but no plist was found in the scanned "
                         + "directories — it was submitted programmatically by another process.")
             }
+            if case .disagrees(let match, let disagreement) = btmVerdict {
+                Callout(icon: "power", tint: Theme.warning, text: Self.disagreementText(
+                    match: match, disagreement: disagreement, loadState: job.loadState))
+            }
         }
-        .padding(14)
+        .padding(Theme.Space.lg)
     }
 
+    private var btmVerdict: BTMVerdict { model.btmVerdict(for: job) }
+
+    /// Named as System Settings names it, and as the BTM record names itself: the user has to
+    /// find this row in a pane that does not list launchd labels.
+    private static func disagreementText(
+        match: BackgroundItemIndex.Match, disagreement: BTMDisagreement, loadState: LoadState
+    ) -> String {
+        let name = match.item.name ?? match.item.identifier
+        switch disagreement {
+        case .disabledInBTMButLoaded:
+            return "launchd has this job bootstrapped, but it is switched off in System Settings › "
+                + "General › Login Items & Extensions (as “\(name)”). It will not be started at "
+                + "login, and launchctl does not report this."
+        case .disabledInBTMAndNotLoaded:
+            if case .unknown = loadState {
+                return "Switched off in System Settings › General › Login Items & Extensions (as "
+                    + "“\(name)”). LaunchDeck could not read launchd's view of this domain to "
+                    + "compare."
+            }
+            return "Switched off in System Settings › General › Login Items & Extensions (as "
+                + "“\(name)”). That is why it is not loaded — the launchd override database is a "
+                + "separate switch and says nothing here."
+        }
+    }
+
+    /// `valueTint` is defaulted, so the three axes that predate the BTM join are untouched.
     @ViewBuilder
     private func axis(
-        title: String, value: String, @ViewBuilder control: () -> some View
+        title: String, value: String, valueTint: Color = Theme.ink,
+        @ViewBuilder control: () -> some View
     ) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(title).font(.caption).foregroundStyle(.secondary)
-            HStack(spacing: 8) {
-                Text(value).font(.callout.weight(.medium))
+        VStack(alignment: .leading, spacing: Theme.Space.xs) {
+            Text(title).eyebrow()
+            HStack(spacing: Theme.Space.sm) {
+                Text(value).font(Theme.bodySmStrong).foregroundStyle(valueTint)
                 control()
             }
         }
@@ -203,13 +260,22 @@ struct Callout: View {
     let text: String
 
     var body: some View {
-        HStack(alignment: .top, spacing: 6) {
+        HStack(alignment: .top, spacing: Theme.Space.sm) {
             Image(systemName: icon).foregroundStyle(tint)
-            Text(text).font(.callout).fixedSize(horizontal: false, vertical: true)
+            Text(text)
+                .font(Theme.bodySm)
+                .foregroundStyle(Theme.body)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(8)
+        .padding(Theme.Space.md)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(tint.opacity(0.1), in: .rect(cornerRadius: 6))
+        .background(Theme.canvasSoft, in: .rect(cornerRadius: Theme.Radius.md))
+        // A hairline in the tint, not a tinted wash: a 10% tint over the canvas is invisible,
+        // and the design language rules with borders rather than fills.
+        .overlay {
+            RoundedRectangle(cornerRadius: Theme.Radius.md)
+                .strokeBorder(tint.opacity(0.4), lineWidth: Theme.hairlineWidth)
+        }
     }
 }
 
@@ -221,17 +287,18 @@ struct OverviewTab: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: Theme.Space.md) {
                 if let url = job.plistURL {
                     LabeledContent("Plist") {
                         HStack {
                             Text(url.path(percentEncoded: false))
-                                .font(.callout.monospaced())
-                                .textSelection(.enabled)
+                                .codeChip()
+                            // `.link` would be system blue. The only accent on screen is the
+                            // status dot.
                             Button("Reveal") {
                                 NSWorkspace.shared.activateFileViewerSelecting([url])
                             }
-                            .buttonStyle(.link)
+                            .buttonStyle(QuietButtonStyle())
                         }
                     }
                 }
@@ -241,19 +308,17 @@ struct OverviewTab: View {
                         "Last exit", value: status.map(String.init) ?? "has not run this boot")
                 }
                 LabeledContent("Privilege", value: tierDescription)
+                    .foregroundStyle(Theme.ink)
 
                 Text("launchctl print \(job.serviceTarget)")
-                    .font(.caption.monospaced())
-                    .foregroundStyle(.secondary)
+                    .codeChip()
                 Text(rawPrint.isEmpty ? "Loading…" : rawPrint)
-                    .font(.caption.monospaced())
-                    .textSelection(.enabled)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(8)
-                    .background(.quaternary.opacity(0.4), in: .rect(cornerRadius: 6))
+                    .codeBlock()
             }
-            .padding(14)
+            .padding(Theme.Space.lg)
         }
+        .themedCanvas()
         .task(id: job.id) { rawPrint = await model.rawPrint(job) }
     }
 

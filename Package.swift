@@ -17,5 +17,12 @@ let package = Package(
             dependencies: ["LaunchDeckCore"],
             resources: [.copy("Fixtures")]
         ),
+        // App-icon generator. Foundation + CoreGraphics only, and deliberately depended on by
+        // nothing: packaging/icon/make-icon.sh compiles these sources directly with swiftc.
+        .target(name: "LaunchDeckIcon"),
+        // The test target depends on both so the icon palette can be pinned to the design
+        // tokens. The LIBRARY must not: make-icon.sh compiles its three sources with a bare swiftc.
+        .testTarget(
+            name: "LaunchDeckIconTests", dependencies: ["LaunchDeckIcon", "LaunchDeckCore"]),
     ]
 )

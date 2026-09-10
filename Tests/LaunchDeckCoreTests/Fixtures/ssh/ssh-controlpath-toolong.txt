@@ -1,0 +1,2 @@
+# captured 2026-09-09: ssh -o ControlMaster=auto -o ControlPath=<104+ byte expansion> -- nixos true  (rc 255, command never ran)
+ControlPath too long ('/Users/art/Library/Caches/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/cm/8c20577ab57a9dc77ef06428cbd3726f0e741623' >= 104 bytes)

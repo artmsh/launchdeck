@@ -1,0 +1,1024 @@
+========================
+ Records for UID -2 : FFFFEEEE-DDDD-CCCC-BBBB-AAAAFFFFFFFE
+========================
+
+ ServiceManagement migrated: true
+ LaunchServices registered: false
+
+ Items:
+
+ #1:
+                 UUID: A0DC99E9-1F7F-403D-B70A-7E4C514ACB04
+                 Name: (null)
+       Developer Name: (null)
+                 Type: developer (0x20)
+                Flags: [  ] (0)
+          Disposition: [disabled, allowed, not notified] (0x2)
+           Identifier: Unknown Developer
+                  URL: (null)
+           Generation: 0
+  Embedded Item Identifiers:
+    #1: 16.homebrew.mxcl.tailscale
+
+ #2:
+                 UUID: 224D1BC5-CAE5-4F83-9B11-76A7FC798265
+                 Name: etserver
+       Developer Name: (null)
+                 Type: legacy daemon (0x10010)
+                Flags: [ legacy ] (0x1)
+          Disposition: [enabled, allowed, notified] (0xb)
+           Identifier: 16.homebrew.mxcl.et
+                  URL: file:///Library/LaunchDaemons/homebrew.mxcl.et.plist
+      Executable Path: /opt/homebrew/opt/et/bin/etserver
+           Generation: 1
+    Parent Identifier: Unknown Developer
+
+ #3:
+                 UUID: 14599AC1-60BC-4B65-8326-50FE5DEAA32B
+                 Name: sh
+       Developer Name: (null)
+                 Type: legacy daemon (0x10010)
+                Flags: [ legacy ] (0x1)
+          Disposition: [enabled, allowed, notified] (0xb)
+           Identifier: 16.systems.determinate.nix-installer.nix-hook
+                  URL: file:///Library/LaunchDaemons/systems.determinate.nix-installer.nix-hook.plist
+      Executable Path: /bin/sh
+           Generation: 3
+    Parent Identifier: Unknown Developer
+
+ #4:
+                 UUID: B4CE94EF-96DB-4B2C-A062-305CE8D0CA49
+                 Name: sh
+       Developer Name: (null)
+                 Type: legacy daemon (0x10010)
+                Flags: [ legacy ] (0x1)
+          Disposition: [enabled, allowed, notified] (0xb)
+           Identifier: 16.local.nas-nfs-mountpoints
+                  URL: file:///Library/LaunchDaemons/local.nas-nfs-mountpoints.plist
+      Executable Path: /bin/sh
+           Generation: 3
+    Parent Identifier: Unknown Developer
+
+ #5:
+                 UUID: 69E62FCB-7EB5-4C87-A2B7-DD8CCF7498CA
+                 Name: tailscaled
+       Developer Name: (null)
+                 Type: legacy daemon (0x10010)
+                Flags: [ legacy ] (0x1)
+          Disposition: [enabled, allowed, notified] (0xb)
+           Identifier: 16.homebrew.mxcl.tailscale
+                  URL: file:///Library/LaunchDaemons/homebrew.mxcl.tailscale.plist
+      Executable Path: /opt/homebrew/opt/tailscale/bin/tailscaled
+           Generation: 1
+    Parent Identifier: Unknown Developer
+
+ #6:
+                 UUID: 78A91356-9931-4589-90BE-0599B5D0BE60
+                 Name: Benjamin Fleischer
+       Developer Name: Benjamin Fleischer
+                 Type: developer (0x20)
+                Flags: [  ] (0)
+          Disposition: [disabled, allowed, not notified] (0x2)
+           Identifier: Benjamin Fleischer
+                  URL: (null)
+           Generation: 0
+  Embedded Item Identifiers:
+    #1: 16.io.macfuse.app.launchservice.broker
+
+ #7:
+                 UUID: DDE66A3A-F50C-4A47-9C24-389E5A0C70E1
+                 Name: io.macfuse.app.launchservice.daemon
+       Developer Name: Benjamin Fleischer
+      Team Identifier: 3T5GSNBU6W
+                 Type: legacy daemon (0x10010)
+                Flags: [ legacy ] (0x1)
+          Disposition: [enabled, allowed, notified] (0xb)
+           Identifier: 16.io.macfuse.app.launchservice.daemon
+                  URL: file:///Library/LaunchDaemons/io.macfuse.app.launchservice.daemon.plist
+      Executable Path: /Library/PrivilegedHelperTools/io.macfuse.app.launchservice.daemon
+           Generation: 2
+    Parent Identifier: Benjamin Fleischer
+
+ #8:
+                 UUID: DF3021E6-A739-45DC-8996-F2C10CEB82C0
+                 Name: Determinate Systems, Inc.
+       Developer Name: Determinate Systems, Inc.
+                 Type: developer (0x20)
+                Flags: [  ] (0)
+          Disposition: [disabled, allowed, not notified] (0x2)
+           Identifier: Determinate Systems, Inc.
+                  URL: (null)
+           Generation: 0
+  Embedded Item Identifiers:
+    #1: 16.systems.determinate.nix-store
+
+ #9:
+                 UUID: FD09ED40-D34B-485E-BB35-DFAEBEB29986
+                 Name: determinate-nixd
+       Developer Name: Determinate Systems, Inc.
+      Team Identifier: X3JQ4VPJZ6
+                 Type: legacy daemon (0x10010)
+                Flags: [ legacy ] (0x1)
+          Disposition: [enabled, allowed, notified] (0xb)
+           Identifier: 16.systems.determinate.nix-store
+                  URL: file:///Library/LaunchDaemons/systems.determinate.nix-store.plist
+      Executable Path: /usr/local/bin/determinate-nixd
+           Generation: 1
+    Parent Identifier: Determinate Systems, Inc.
+
+ #10:
+                 UUID: 12FFF197-4AAC-4AE8-9D91-31D85F7914D2
+                 Name: determinate-nixd
+       Developer Name: Determinate Systems, Inc.
+      Team Identifier: X3JQ4VPJZ6
+                 Type: legacy daemon (0x10010)
+                Flags: [ legacy ] (0x1)
+          Disposition: [enabled, allowed, notified] (0xb)
+           Identifier: 16.systems.determinate.nix-daemon
+                  URL: file:///Library/LaunchDaemons/systems.determinate.nix-daemon.plist
+      Executable Path: /usr/local/bin/determinate-nixd
+           Generation: 1
+    Parent Identifier: Determinate Systems, Inc.
+
+ #11:
+                 UUID: 51A585DC-DCCB-402C-BEFE-0003B81EA05F
+                 Name: Karabiner-Elements Privileged Daemons v2
+       Developer Name: Fumihiko Takayama
+      Team Identifier: G43BCU2T37
+                 Type: app (0x2)
+                Flags: [  ] (0)
+          Disposition: [disabled, allowed, notified] (0xa)
+           Identifier: 2.org.pqrs.Karabiner-Elements-Privileged-Daemons-v2
+                  URL: file:///Library/Application%20Support/org.pqrs/Karabiner-Elements/Karabiner-Elements%20Privileged%20Daemons%20v2.app/
+           Generation: 16389
+    Bundle Identifier: org.pqrs.Karabiner-Elements-Privileged-Daemons-v2
+  Embedded Item Identifiers:
+    #1: 16.org.pqrs.service.daemon.Karabiner-VirtualHIDDevice-Daemon
+
+ #12:
+                 UUID: 4F9BD137-49F9-41F1-83B9-911BB826A2DF
+                 Name: Karabiner-Core-Service
+       Developer Name: Fumihiko Takayama
+      Team Identifier: G43BCU2T37
+                 Type: daemon (0x10)
+                Flags: [  ] (0)
+          Disposition: [enabled, allowed, notified] (0xb)
+           Identifier: 16.org.pqrs.service.daemon.Karabiner-Core-Service
+                  URL: Contents/Library/LaunchDaemons/org.pqrs.service.daemon.Karabiner-Core-Service.plist
+      Executable Path: /Library/Application Support/org.pqrs/Karabiner-Elements/Karabiner-Core-Service.app/Contents/MacOS/Karabiner-Core-Service
+           Generation: 1
+    Parent Identifier: 2.org.pqrs.Karabiner-Elements-Privileged-Daemons-v2
+
+ #13:
+                 UUID: D72750B0-9DA8-4139-862C-B10B34181311
+                 Name: Karabiner-VirtualHIDDevice-Daemon
+       Developer Name: Fumihiko Takayama
+      Team Identifier: G43BCU2T37
+                 Type: daemon (0x10)
+                Flags: [  ] (0)
+          Disposition: [enabled, allowed, notified] (0xb)
+           Identifier: 16.org.pqrs.service.daemon.Karabiner-VirtualHIDDevice-Daemon
+                  URL: Contents/Library/LaunchDaemons/org.pqrs.service.daemon.Karabiner-VirtualHIDDevice-Daemon.plist
+      Executable Path: /Library/Application Support/org.pqrs/Karabiner-DriverKit-VirtualHIDDevice/Applications/Karabiner-VirtualHIDDevice-Daemon.app/Contents/MacOS/Karabiner-VirtualHIDDevice-Daemon
+           Generation: 1
+    Parent Identifier: 2.org.pqrs.Karabiner-Elements-Privileged-Daemons-v2
+
+ #14:
+                 UUID: C025F9DC-CE12-4483-896F-1A7EE4F0C127
+                 Name: dev.orbstack.OrbStack.privhelper
+       Developer Name: Orbital Labs, LLC (U.S.)
+      Team Identifier: HUAQ24HBR6
+                 Type: legacy daemon (0x10010)
+                Flags: [ legacy ] (0x1)
+          Disposition: [enabled, allowed, notified] (0xb)
+           Identifier: 16.dev.orbstack.OrbStack.privhelper
+                  URL: file:///Library/LaunchDaemons/dev.orbstack.OrbStack.privhelper.plist
+      Executable Path: /Library/PrivilegedHelperTools/dev.orbstack.OrbStack.privhelper
+           Generation: 2
+    Assoc. Bundle IDs: [ dev.kdrag0n.MacVirt ]
+    Parent Identifier: Orbital Labs, LLC (U.S.)
+
+ #15:
+                 UUID: 257DC5B7-EEF7-4A04-AFB9-2DBA6C7D1666
+                 Name: eqMac
+       Developer Name: (null)
+      Team Identifier: JZA6C97KJA
+                 Type: app (0x2)
+                Flags: [  ] (0)
+          Disposition: [disabled, allowed, not notified] (0x2)
+           Identifier: 2.com.bitgapp.eqmac
+                  URL: file:///Applications/eqMac.app/
+           Generation: 1
+    Bundle Identifier: com.bitgapp.eqmac
+  Embedded Item Identifiers:
+    #1: 16.com.bitgapp.eqmac.helper
+
+ #16:
+                 UUID: 17BF1C84-FC68-4086-BF7A-7714656FA19C
+                 Name: com.bitgapp.eqmac.helper
+       Developer Name: Bitgapp Ltd.
+      Team Identifier: JZA6C97KJA
+                 Type: legacy daemon (0x10010)
+                Flags: [ legacy ] (0x1)
+          Disposition: [enabled, allowed, notified] (0xb)
+           Identifier: 16.com.bitgapp.eqmac.helper
+                  URL: file:///Library/LaunchDaemons/com.bitgapp.eqmac.helper.plist
+      Executable Path: /Library/PrivilegedHelperTools/com.bitgapp.eqmac.helper/Contents/MacOS/com.bitgapp.eqmac.helper
+           Generation: 1
+    Assoc. Bundle IDs: [ com.bitgapp.eqmac ]
+    Parent Identifier: 2.com.bitgapp.eqmac
+
+
+========================
+ Records for UID 0 : FFFFEEEE-DDDD-CCCC-BBBB-AAAA00000000
+========================
+
+ ServiceManagement migrated: false
+ LaunchServices registered: false
+
+ Items:
+
+ #1:
+                 UUID: A0DC99E9-1F7F-403D-B70A-7E4C514ACB04
+                 Name: (null)
+       Developer Name: (null)
+                 Type: developer (0x20)
+                Flags: [  ] (0)
+          Disposition: [disabled, allowed, not notified] (0x2)
+           Identifier: Unknown Developer
+                  URL: (null)
+           Generation: 1
+
+ #2:
+                 UUID: 78A91356-9931-4589-90BE-0599B5D0BE60
+                 Name: Benjamin Fleischer
+       Developer Name: Benjamin Fleischer
+                 Type: developer (0x20)
+                Flags: [  ] (0)
+          Disposition: [disabled, allowed, not notified] (0x2)
+           Identifier: Benjamin Fleischer
+                  URL: (null)
+           Generation: 3
+
+ #3:
+                 UUID: DF3021E6-A739-45DC-8996-F2C10CEB82C0
+                 Name: Determinate Systems, Inc.
+       Developer Name: Determinate Systems, Inc.
+                 Type: developer (0x20)
+                Flags: [  ] (0)
+          Disposition: [disabled, allowed, not notified] (0x2)
+           Identifier: Determinate Systems, Inc.
+                  URL: (null)
+           Generation: 2
+
+ #4:
+                 UUID: 0B69101D-9B70-4472-AFA3-6AC0CF4F57AF
+                 Name: Karabiner-Elements Privileged Daemons v2
+       Developer Name: Fumihiko Takayama
+      Team Identifier: G43BCU2T37
+                 Type: app (0x2)
+                Flags: [  ] (0)
+          Disposition: [disabled, allowed, notified] (0xa)
+           Identifier: 2.org.pqrs.Karabiner-Elements-Privileged-Daemons-v2
+                  URL: file:///Library/Application%20Support/org.pqrs/Karabiner-Elements/Karabiner-Elements%20Privileged%20Daemons%20v2.app/
+           Generation: 2
+    Bundle Identifier: org.pqrs.Karabiner-Elements-Privileged-Daemons-v2
+
+ #5:
+                 UUID: 257DC5B7-EEF7-4A04-AFB9-2DBA6C7D1666
+                 Name: eqMac
+       Developer Name: (null)
+      Team Identifier: JZA6C97KJA
+                 Type: app (0x2)
+                Flags: [  ] (0)
+          Disposition: [disabled, allowed, not notified] (0x2)
+           Identifier: 2.com.bitgapp.eqmac
+                  URL: file:///Applications/eqMac.app/
+           Generation: 2
+    Bundle Identifier: com.bitgapp.eqmac
+
+
+========================
+ Records for UID 501 : B2D78C87-D85A-446A-8586-03C638E0182E
+========================
+
+ ServiceManagement migrated: true
+ LaunchServices registered: true
+
+ Items:
+
+ #1:
+                 UUID: 5E11FFD4-846F-47F6-8CA2-DEE8D6660D29
+                 Name: (null)
+       Developer Name: (null)
+                 Type: developer (0x20)
+                Flags: [  ] (0)
+          Disposition: [disabled, allowed, not notified] (0x2)
+           Identifier: Unknown Developer
+                  URL: (null)
+           Generation: 1
+
+ #2:
+                 UUID: 68417BCC-3081-4CC7-B623-D6639F8B092B
+                 Name: beszel-agent-launcher
+       Developer Name: (null)
+                 Type: legacy agent (0x10008)
+                Flags: [ legacy ] (0x1)
+          Disposition: [enabled, allowed, notified] (0xb)
+           Identifier: 8.homebrew.mxcl.beszel-agent
+                  URL: file:///Users/art/Library/LaunchAgents/homebrew.mxcl.beszel-agent.plist
+      Executable Path: /opt/homebrew/opt/beszel-agent/bin/beszel-agent-launcher
+           Generation: 1
+    Parent Identifier: Unknown Developer
+
+ #3:
+                 UUID: AD8BAED3-FCB7-4DA7-B8B0-378FF6E0A6A5
+                 Name: clz
+       Developer Name: (null)
+                 Type: legacy agent (0x10008)
+                Flags: [ legacy ] (0x1)
+          Disposition: [enabled, allowed, notified] (0xb)
+           Identifier: 8.example.forgejo.anybar
+                  URL: file:///Users/art/Library/LaunchAgents/lan.forgejo.anybar.plist
+      Executable Path: /Users/art/.local/bin/clz
+           Generation: 1
+    Parent Identifier: Unknown Developer
+
+ #4:
+                 UUID: 3D792EFD-08AD-44FB-9E71-DDDD43CBA3B6
+                 Name: herdr
+       Developer Name: (null)
+                 Type: legacy agent (0x10008)
+                Flags: [ legacy ] (0x1)
+          Disposition: [enabled, allowed, notified] (0xb)
+           Identifier: 8.homebrew.mxcl.herdr
+                  URL: file:///Users/art/Library/LaunchAgents/homebrew.mxcl.herdr.plist
+      Executable Path: /opt/homebrew/opt/herdr/bin/herdr
+           Generation: 1
+    Parent Identifier: Unknown Developer
+
+ #5:
+                 UUID: C97F3ABC-029F-4DED-9C4F-B09D8C2D4926
+                 Name: jcode
+       Developer Name: (null)
+                 Type: legacy agent (0x10008)
+                Flags: [ legacy ] (0x1)
+          Disposition: [enabled, allowed, notified] (0xb)
+           Identifier: 8.com.jcode.hotkey
+                  URL: file:///Users/art/Library/LaunchAgents/com.jcode.hotkey.plist
+      Executable Path: /Users/art/.nix-profile/bin/jcode
+           Generation: 2
+    Parent Identifier: Unknown Developer
+
+ #6:
+                 UUID: 6EFEA4CE-168F-4F8F-AED0-974E40F6CD70
+                 Name: postgres
+       Developer Name: (null)
+                 Type: legacy agent (0x10008)
+                Flags: [ legacy ] (0x1)
+          Disposition: [enabled, allowed, notified] (0xb)
+           Identifier: 8.sh.brew.postgresql@17
+                  URL: file:///Users/art/Library/LaunchAgents/sh.brew.postgresql@17.plist
+      Executable Path: /opt/homebrew/opt/postgresql@17/bin/postgres
+           Generation: 1
+    Parent Identifier: Unknown Developer
+
+ #7:
+                 UUID: 24866A9B-B6EC-439C-8066-3269D01E790B
+                 Name: slack-investigate.sh
+       Developer Name: (null)
+                 Type: legacy agent (0x10008)
+                Flags: [ legacy ] (0x1)
+          Disposition: [enabled, allowed, notified] (0xb)
+           Identifier: 8.com.art.slack-investigate
+                  URL: file:///Users/art/Library/LaunchAgents/com.art.slack-investigate.plist
+      Executable Path: /Users/art/.local/bin/slack-investigate.sh
+           Generation: 1
+    Parent Identifier: Unknown Developer
+
+ #8:
+                 UUID: 19F42AB2-F03F-41F0-8BF3-4BED06F43AD6
+                 Name: slack-triage.sh
+       Developer Name: (null)
+                 Type: legacy agent (0x10008)
+                Flags: [ legacy ] (0x1)
+          Disposition: [enabled, allowed, notified] (0xb)
+           Identifier: 8.com.art.slack-triage
+                  URL: file:///Users/art/Library/LaunchAgents/com.art.slack-triage.plist
+      Executable Path: /Users/art/.local/bin/slack-triage.sh
+           Generation: 1
+    Parent Identifier: Unknown Developer
+
+ #9:
+                 UUID: 63C1F165-AE67-4507-88D0-6FE575226333
+                 Name: AccountTray
+       Developer Name: (null)
+                 Type: app (0x2)
+                Flags: [  ] (0)
+          Disposition: [enabled, allowed, notified] (0xb)
+           Identifier: 2.dev.corevector.accounttray
+                  URL: file:///Applications/AccountTray.app/
+           Generation: 12
+    Bundle Identifier: dev.corevector.accounttray
+
+ #10:
+                 UUID: 5EE3715C-A38C-4986-AA45-2BC30CB79646
+                 Name: AltServer
+       Developer Name: Yvette Testut
+      Team Identifier: 6XVY5G3U44
+                 Type: app (0x2)
+                Flags: [  ] (0)
+          Disposition: [disabled, allowed, not notified] (0x2)
+           Identifier: 2.com.rileytestut.AltServer
+                  URL: file:///Applications/AltServer.app/
+           Generation: 0
+    Bundle Identifier: com.rileytestut.AltServer
+
+ #11:
+                 UUID: 5F04B4C1-06BA-4811-8BBC-88EF381079D8
+                 Name: LaunchAtLoginHelper
+       Developer Name: Yvette Testut
+      Team Identifier: 6XVY5G3U44
+                 Type: login item (0x4)
+                Flags: [ sandboxed ] (0x40)
+          Disposition: [enabled, allowed, notified] (0xb)
+           Identifier: 4.com.rileytestut.AltServer-LaunchAtLoginHelper
+                  URL: Contents/Library/LoginItems/LaunchAtLoginHelper.app
+           Generation: 1
+    Bundle Identifier: com.rileytestut.AltServer-LaunchAtLoginHelper
+    Parent Identifier: 2.com.rileytestut.AltServer
+
+ #12:
+                 UUID: 35604C02-46B2-4E53-B09D-CF4A34AE4556
+                 Name: Artem Mishchenko
+       Developer Name: Artem Mishchenko
+                 Type: developer (0x20)
+                Flags: [  ] (0)
+          Disposition: [disabled, allowed, not notified] (0x2)
+           Identifier: Artem Mishchenko
+                  URL: (null)
+           Generation: 1
+
+ #13:
+                 UUID: E5618DBA-25A8-4E7A-AF29-96EEFB8E0CAB
+                 Name: Forgejo Runner
+       Developer Name: Artem Mishchenko
+      Team Identifier: DY3GFGN829
+                 Type: legacy agent (0x10008)
+                Flags: [ legacy ] (0x1)
+          Disposition: [enabled, allowed, notified] (0xb)
+           Identifier: 8.example.forgejo.act-runner
+                  URL: file:///Users/art/Library/LaunchAgents/lan.forgejo.act-runner.plist
+      Executable Path: /Users/art/Applications/Forgejo Runner.app/Contents/MacOS/forgejo-runner
+           Generation: 1
+    Parent Identifier: Artem Mishchenko
+
+ #14:
+                 UUID: F3A4F1E8-F105-443F-AEB9-335873A2CAEA
+                 Name: Benjamin Fleischer
+       Developer Name: Benjamin Fleischer
+                 Type: developer (0x20)
+                Flags: [  ] (0)
+          Disposition: [disabled, allowed, notified] (0xa)
+           Identifier: Benjamin Fleischer
+                  URL: (null)
+           Generation: 1
+  Embedded Item Identifiers:
+    #1: 16.io.macfuse.app.launchservice.broker
+
+ #15:
+                 UUID: B1435767-ACC5-48A3-8170-A71004B2D0D0
+                 Name: Bitwarden
+       Developer Name: Bitwarden Inc
+      Team Identifier: LTZ2PFU5D6
+                 Type: app (0x2)
+                Flags: [  ] (0)
+          Disposition: [enabled, allowed, notified] (0xb)
+           Identifier: 2.com.bitwarden.desktop
+                  URL: file:///Applications/Bitwarden.app/
+           Generation: 1
+    Bundle Identifier: com.bitwarden.desktop
+
+ #16:
+                 UUID: 9A92E3F8-A878-471F-B760-79C8700E8EBB
+                 Name: ChatGPT
+       Developer Name: OpenAI OpCo, LLC
+      Team Identifier: 2DC432GLL2
+                 Type: app (0x2)
+                Flags: [  ] (0)
+          Disposition: [disabled, allowed, notified] (0xa)
+           Identifier: 2.com.openai.codex
+                  URL: file:///Applications/ChatGPT.app/
+           Generation: 5
+    Bundle Identifier: com.openai.codex
+
+ #17:
+                 UUID: 146793EF-9626-4BBF-82EE-871E0E773578
+                 Name: CodexDockTilePlugin.docktileplugin
+       Developer Name: (null)
+      Team Identifier: 2DC432GLL2
+                 Type: dock tile (0x80)
+                Flags: [  ] (0)
+          Disposition: [enabled, allowed, notified] (0xb)
+           Identifier: 128.com.openai.codex.dock-tile-plugin
+                  URL: Contents/Plugins/CodexDockTilePlugin.docktileplugin
+           Generation: 1
+    Bundle Identifier: com.openai.codex.dock-tile-plugin
+    Parent Identifier: 2.com.openai.codex
+
+ #18:
+                 UUID: 6998DC91-9323-451C-A693-D8B3EC2B6893
+                 Name: Claude
+       Developer Name: Anthropic PBC
+      Team Identifier: Q6L2SF6YDW
+                 Type: app (0x2)
+                Flags: [  ] (0)
+          Disposition: [enabled, allowed, notified] (0xb)
+           Identifier: 2.com.anthropic.claudefordesktop
+                  URL: file:///Applications/Claude.app/
+           Generation: 34
+    Bundle Identifier: com.anthropic.claudefordesktop
+
+ #19:
+                 UUID: 5BC03A3C-15BF-4DDC-B8DA-59A544C0B16D
+                 Name: Determinate Systems, Inc.
+       Developer Name: Determinate Systems, Inc.
+                 Type: developer (0x20)
+                Flags: [  ] (0)
+          Disposition: [disabled, allowed, notified] (0xa)
+           Identifier: Determinate Systems, Inc.
+                  URL: (null)
+           Generation: 1
+  Embedded Item Identifiers:
+    #1: 16.systems.determinate.nix-store
+
+ #20:
+                 UUID: 9CEDB58D-7BD8-4A14-AE3F-13E097F4E30B
+                 Name: GarageBand
+       Developer Name: (null)
+      Team Identifier: F3LWYJ7GM7
+                 Type: app (0x2)
+                Flags: [ sandboxed ] (0x40)
+          Disposition: [disabled, allowed, notified] (0xa)
+           Identifier: 2.com.apple.garageband10
+                  URL: file:///Applications/GarageBand.app/
+           Generation: 3
+    Bundle Identifier: com.apple.garageband10
+
+ #21:
+                 UUID: 3CE1EB61-7FF8-4DB3-92FD-A0AA1C3454AA
+                 Name: GarageBandQuickLookExtension.appex
+       Developer Name: (null)
+      Team Identifier: F3LWYJ7GM7
+                 Type: quicklook (0x800)
+                Flags: [ sandboxed ] (0x40)
+          Disposition: [enabled, allowed, not notified] (0x3)
+           Identifier: 2048.com.apple.garageband10.GarageBandQuickLookExtension
+                  URL: Contents/PlugIns/GarageBandQuickLookExtension.appex
+           Generation: 0
+    Bundle Identifier: com.apple.garageband10.GarageBandQuickLookExtension
+    Parent Identifier: 2.com.apple.garageband10
+
+ #22:
+                 UUID: AF6CFF95-6683-4E69-A67C-1321B754D925
+                 Name: GarageBandSpotlightImporter.mdimporter
+       Developer Name: (null)
+      Team Identifier: F3LWYJ7GM7
+                 Type: spotlight (0x40)
+                Flags: [  ] (0)
+          Disposition: [enabled, allowed, notified] (0xb)
+           Identifier: 64.com.apple.garageband.spotlightimporter
+                  URL: Contents/Library/Spotlight/GarageBandSpotlightImporter.mdimporter
+           Generation: 1
+    Bundle Identifier: com.apple.garageband.spotlightimporter
+    Parent Identifier: 2.com.apple.garageband10
+
+ #23:
+                 UUID: 1F41051D-41A6-4CBA-919F-06E118D069C1
+                 Name: GarageBandThumbnailExtension.appex
+       Developer Name: (null)
+      Team Identifier: F3LWYJ7GM7
+                 Type: quicklook (0x800)
+                Flags: [ sandboxed ] (0x40)
+          Disposition: [enabled, allowed, not notified] (0x3)
+           Identifier: 2048.com.apple.garageband10.GarageBandThumbnailExtension
+                  URL: Contents/PlugIns/GarageBandThumbnailExtension.appex
+           Generation: 0
+    Bundle Identifier: com.apple.garageband10.GarageBandThumbnailExtension
+    Parent Identifier: 2.com.apple.garageband10
+
+ #24:
+                 UUID: ABA78963-231E-43D8-8320-3769B26DE1C5
+                 Name: LogicX_MDImport.mdimporter
+       Developer Name: (null)
+      Team Identifier: F3LWYJ7GM7
+                 Type: spotlight (0x40)
+                Flags: [  ] (0)
+          Disposition: [enabled, allowed, notified] (0xb)
+           Identifier: 64.com.apple.MDImporter.LogicX
+                  URL: Contents/Library/Spotlight/LogicX_MDImport.mdimporter
+           Generation: 1
+    Bundle Identifier: com.apple.MDImporter.LogicX
+    Parent Identifier: 2.com.apple.garageband10
+
+ #25:
+                 UUID: E8537660-1FE6-48CA-9C77-C790B1E8A4A8
+                 Name: Ghostty
+       Developer Name: Mitchell Hashimoto
+      Team Identifier: 24VZTF6M5V
+                 Type: app (0x2)
+                Flags: [  ] (0)
+          Disposition: [disabled, allowed, notified] (0xa)
+           Identifier: 2.com.mitchellh.ghostty
+                  URL: file:///Applications/Ghostty.app/
+           Generation: 1
+    Bundle Identifier: com.mitchellh.ghostty
+
+ #26:
+                 UUID: 2162192A-B799-4963-B8E5-98910A9E13D8
+                 Name: DockTilePlugin.plugin
+       Developer Name: (null)
+      Team Identifier: 24VZTF6M5V
+                 Type: dock tile (0x80)
+                Flags: [  ] (0)
+          Disposition: [enabled, allowed, notified] (0xb)
+           Identifier: 128.com.mitchellh.ghostty-dock-tile
+                  URL: Contents/Plugins/DockTilePlugin.plugin
+           Generation: 1
+    Bundle Identifier: com.mitchellh.ghostty-dock-tile
+    Parent Identifier: 2.com.mitchellh.ghostty
+
+ #27:
+                 UUID: FD09DF41-5093-4F84-B77D-E75C9D19AD6D
+                 Name: Icon Composer
+       Developer Name: (null)
+      Team Identifier: 59GAB85EFG
+                 Type: app (0x2)
+                Flags: [ sandboxed ] (0x40)
+          Disposition: [disabled, allowed, notified] (0xa)
+           Identifier: 2.com.apple.IconComposer
+                  URL: file:///Applications/Xcode.app/Contents/Applications/Icon%20Composer.app/
+           Generation: 4
+    Bundle Identifier: com.apple.IconComposer
+
+ #28:
+                 UUID: E9A54954-A70C-49E6-88A2-2E59D85F5AA9
+                 Name: Icon Composer QuickLook Preview.appex
+       Developer Name: (null)
+      Team Identifier: 59GAB85EFG
+                 Type: quicklook (0x800)
+                Flags: [ sandboxed ] (0x40)
+          Disposition: [enabled, allowed, notified] (0xb)
+           Identifier: 2048.com.apple.IconComposerQuickLookPreviewAppExtension
+                  URL: Contents/PlugIns/Icon%20Composer%20QuickLook%20Preview.appex
+           Generation: 1
+    Bundle Identifier: com.apple.IconComposerQuickLookPreviewAppExtension
+    Parent Identifier: 2.com.apple.IconComposer
+
+ #29:
+                 UUID: D92B49E7-E25F-45CA-A704-E2C99FD6DE4E
+                 Name: Icon Composer Thumbnail.appex
+       Developer Name: (null)
+      Team Identifier: 59GAB85EFG
+                 Type: quicklook (0x800)
+                Flags: [ sandboxed ] (0x40)
+          Disposition: [enabled, allowed, notified] (0xb)
+           Identifier: 2048.com.apple.IconComposerThumbnailExtension
+                  URL: Contents/PlugIns/Icon%20Composer%20Thumbnail.appex
+           Generation: 1
+    Bundle Identifier: com.apple.IconComposerThumbnailExtension
+    Parent Identifier: 2.com.apple.IconComposer
+
+ #30:
+                 UUID: F8DE19F4-1E0C-4228-9BBA-104119FB5B27
+                 Name: Karabiner-Elements Non-Privileged Agents v2
+       Developer Name: Fumihiko Takayama
+      Team Identifier: G43BCU2T37
+                 Type: app (0x2)
+                Flags: [  ] (0)
+          Disposition: [disabled, allowed, not notified] (0x2)
+           Identifier: 2.org.pqrs.Karabiner-Elements-Non-Privileged-Agents-v2
+                  URL: file:///Library/Application%20Support/org.pqrs/Karabiner-Elements/Karabiner-Elements%20Non-Privileged%20Agents%20v2.app/
+           Generation: 3
+    Bundle Identifier: org.pqrs.Karabiner-Elements-Non-Privileged-Agents-v2
+
+ #31:
+                 UUID: 44F8A5AF-F87C-4E6D-953A-44EBC4FB0EB2
+                 Name: Karabiner-Console-User-Server
+       Developer Name: Fumihiko Takayama
+      Team Identifier: G43BCU2T37
+                 Type: agent (0x8)
+                Flags: [  ] (0)
+          Disposition: [enabled, allowed, not notified] (0x3)
+           Identifier: 8.org.pqrs.service.agent.Karabiner-Console-User-Server
+                  URL: Contents/Library/LaunchAgents/org.pqrs.service.agent.Karabiner-Console-User-Server.plist
+      Executable Path: /Library/Application Support/org.pqrs/Karabiner-Elements/Karabiner-Console-User-Server.app/Contents/MacOS/Karabiner-Console-User-Server
+           Generation: 0
+    Parent Identifier: 2.org.pqrs.Karabiner-Elements-Non-Privileged-Agents-v2
+
+ #32:
+                 UUID: 34218103-584B-4968-8AC7-DC24FE5E9A68
+                 Name: Karabiner-Core-Service
+       Developer Name: Fumihiko Takayama
+      Team Identifier: G43BCU2T37
+                 Type: agent (0x8)
+                Flags: [  ] (0)
+          Disposition: [enabled, allowed, notified] (0xb)
+           Identifier: 8.org.pqrs.service.agent.Karabiner-Core-Service-rev2
+                  URL: Contents/Library/LaunchAgents/org.pqrs.service.agent.Karabiner-Core-Service.plist
+      Executable Path: /Library/Application Support/org.pqrs/Karabiner-Elements/Karabiner-Core-Service.app/Contents/MacOS/Karabiner-Core-Service
+           Generation: 1
+    Parent Identifier: 2.org.pqrs.Karabiner-Elements-Non-Privileged-Agents-v2
+
+ #33:
+                 UUID: 51A585DC-DCCB-402C-BEFE-0003B81EA05F
+                 Name: Karabiner-Elements Privileged Daemons v2
+       Developer Name: Fumihiko Takayama
+      Team Identifier: G43BCU2T37
+                 Type: app (0x2)
+                Flags: [  ] (0)
+          Disposition: [disabled, allowed, notified] (0xa)
+           Identifier: 2.org.pqrs.Karabiner-Elements-Privileged-Daemons-v2
+                  URL: file:///Library/Application%20Support/org.pqrs/Karabiner-Elements/Karabiner-Elements%20Privileged%20Daemons%20v2.app/
+           Generation: 5
+    Bundle Identifier: org.pqrs.Karabiner-Elements-Privileged-Daemons-v2
+
+ #34:
+                 UUID: 1D80B70D-F72D-4E2F-BAC6-FB5D9B0BE1E9
+                 Name: MonitorControl
+       Developer Name: Istvan Toth
+      Team Identifier: 299YSU96J7
+                 Type: app (0x2)
+                Flags: [  ] (0)
+          Disposition: [disabled, allowed, not notified] (0x2)
+           Identifier: 2.app.monitorcontrol.MonitorControl
+                  URL: file:///Applications/MonitorControl.app/
+           Generation: 0
+    Bundle Identifier: app.monitorcontrol.MonitorControl
+
+ #35:
+                 UUID: 072BF9BF-C3F3-4D43-A7DF-EFD80253C440
+                 Name: MonitorControlHelper
+       Developer Name: Istvan Toth
+      Team Identifier: 299YSU96J7
+                 Type: login item (0x4)
+                Flags: [ sandboxed ] (0x40)
+          Disposition: [enabled, allowed, notified] (0xb)
+           Identifier: 4.app.monitorcontrol.MonitorControlHelper
+                  URL: Contents/Library/LoginItems/MonitorControlHelper.app
+           Generation: 1
+    Bundle Identifier: app.monitorcontrol.MonitorControlHelper
+    Parent Identifier: 2.app.monitorcontrol.MonitorControl
+
+ #36:
+                 UUID: B563836D-4249-44C5-AC6B-0294FC590AC6
+                 Name: Moshi Tech Limited
+       Developer Name: Moshi Tech Limited
+                 Type: developer (0x20)
+                Flags: [  ] (0)
+          Disposition: [disabled, allowed, not notified] (0x2)
+           Identifier: Moshi Tech Limited
+                  URL: (null)
+           Generation: 2
+
+ #37:
+                 UUID: 3B652737-22DC-4A6A-9B0B-6022F4FD4D63
+                 Name: moshi-hook
+       Developer Name: Moshi Tech Limited
+      Team Identifier: FL442366Y7
+                 Type: legacy agent (0x10008)
+                Flags: [ legacy ] (0x1)
+          Disposition: [enabled, allowed, notified] (0xb)
+           Identifier: 8.homebrew.mxcl.moshi-hook
+                  URL: file:///Users/art/Library/LaunchAgents/homebrew.mxcl.moshi-hook.plist
+      Executable Path: /opt/homebrew/opt/moshi-hook/bin/moshi-hook
+           Generation: 2
+    Parent Identifier: Moshi Tech Limited
+
+ #38:
+                 UUID: 053B276F-2EBD-45A4-A07E-5A669F106798
+                 Name: Orbital Labs, LLC (U.S.)
+       Developer Name: Orbital Labs, LLC (U.S.)
+                 Type: developer (0x20)
+                Flags: [  ] (0)
+          Disposition: [disabled, allowed, notified] (0xa)
+           Identifier: Orbital Labs, LLC (U.S.)
+                  URL: (null)
+           Generation: 1
+  Embedded Item Identifiers:
+    #1: 16.dev.orbstack.OrbStack.privhelper
+
+ #39:
+                 UUID: E839EBB3-C0D6-4F8E-A2F9-FF49DD149BD9
+                 Name: Raycast
+       Developer Name: Raycast Technologies Inc
+      Team Identifier: SY64MV22J9
+                 Type: app (0x2)
+                Flags: [  ] (0)
+          Disposition: [enabled, allowed, notified] (0xb)
+           Identifier: 2.com.raycast.macos
+                  URL: file:///Applications/Raycast.app/
+           Generation: 1
+    Bundle Identifier: com.raycast.macos
+
+ #40:
+                 UUID: 3FFA5E0E-ECDB-4EC9-BE54-9421BA43DE7F
+                 Name: Spotify
+       Developer Name: Spotify
+      Team Identifier: 2FNC3A47ZF
+                 Type: app (0x2)
+                Flags: [  ] (0)
+          Disposition: [disabled, allowed, not notified] (0x2)
+           Identifier: 2.com.spotify.client
+                  URL: file:///Applications/Spotify.app/
+           Generation: 13
+    Bundle Identifier: com.spotify.client
+
+ #41:
+                 UUID: 62C74F11-A778-4003-911E-40ACAC49B629
+                 Name: SpotifyLauncher
+       Developer Name: (null)
+      Team Identifier: 2FNC3A47ZF
+                 Type: agent (0x8)
+                Flags: [  ] (0)
+          Disposition: [disabled, allowed, not notified] (0x2)
+           Identifier: 8.com.spotify.client-launcher
+                  URL: Contents/Library/LaunchAgents/com.spotify.client-launcher.plist
+      Executable Path: Contents/Resources/SpotifyLauncher
+           Generation: 1
+    Parent Identifier: 2.com.spotify.client
+
+ #42:
+                 UUID: 7E939BA2-99AB-42F5-B7FD-AF60ABBE3C7B
+                 Name: StartUpHelper
+       Developer Name: Spotify
+      Team Identifier: 2FNC3A47ZF
+                 Type: login item (0x4)
+                Flags: [  ] (0)
+          Disposition: [enabled, allowed, notified] (0xb)
+           Identifier: 4.com.spotify.client.startuphelper
+                  URL: Contents/Library/LoginItems/StartUpHelper.app
+           Generation: 1
+    Bundle Identifier: com.spotify.client.startuphelper
+    Parent Identifier: 2.com.spotify.client
+
+ #43:
+                 UUID: 79A61295-9D0F-4E5D-8012-CA12B89EDE7E
+                 Name: Steam
+       Developer Name: Steam
+                 Type: developer (0x20)
+                Flags: [ curated ] (0x4)
+          Disposition: [disabled, allowed, not notified] (0x2)
+           Identifier: Steam
+                  URL: (null)
+           Generation: 53
+
+ #44:
+                 UUID: 8CD8FE1E-AF19-4CBA-A954-6F132388556F
+                 Name: steamclean
+       Developer Name: Steam
+      Team Identifier: MXGJJ98X76
+                 Type: legacy agent (0x10008)
+                Flags: [ legacy, curated ] (0x5)
+          Disposition: [enabled, allowed, notified] (0xb)
+           Identifier: 8.com.valvesoftware.steamclean
+                  URL: file:///Users/art/Library/LaunchAgents/com.valvesoftware.steamclean.plist
+      Executable Path: /Users/art/Library/Application Support/Steam/SteamApps/steamclean
+           Generation: 53
+    Assoc. Bundle IDs: [ com.valvesoftware.steam ]
+    Parent Identifier: Steam
+
+ #45:
+                 UUID: 1AEF36C8-0CC1-431D-96A8-F4DEF0ECCEED
+                 Name: Syncthing
+       Developer Name: (null)
+      Team Identifier: LQE5SYM783
+                 Type: app (0x2)
+                Flags: [  ] (0)
+          Disposition: [enabled, allowed, notified] (0xb)
+           Identifier: 2.com.github.xor-gate.syncthing-macosx
+                  URL: file:///Applications/Syncthing.app/
+           Generation: 2
+    Bundle Identifier: com.github.xor-gate.syncthing-macosx
+
+ #46:
+                 UUID: 0E9CE068-D535-4F78-A6C5-057E862F2476
+                 Name: Vorssaint
+       Developer Name: Pedro Gomes
+      Team Identifier: 3D485NHW29
+                 Type: app (0x2)
+                Flags: [  ] (0)
+          Disposition: [enabled, allowed, notified] (0xb)
+           Identifier: 2.com.vorssaint.utils
+                  URL: file:///Applications/Vorssaint.app/
+           Generation: 10
+    Bundle Identifier: com.vorssaint.utils
+
+ #47:
+                 UUID: 2D90DF3E-5A97-425A-8296-7CFF9BE3A036
+                 Name: Weather
+       Developer Name: (null)
+                 Type: app (0x2)
+                Flags: [ sandboxed ] (0x40)
+          Disposition: [disabled, allowed, not notified] (0x2)
+           Identifier: 2.com.apple.weather
+                  URL: file:///System/Applications/Weather.app/
+           Generation: 1
+    Bundle Identifier: com.apple.weather
+
+ #48:
+                 UUID: 607EDAB4-F6BA-4F93-9BEA-6011B2D396DE
+                 Name: WeatherMenu
+       Developer Name: (null)
+                 Type: login item (0x4)
+                Flags: [ sandboxed ] (0x40)
+          Disposition: [enabled, allowed, notified] (0xb)
+           Identifier: 4.com.apple.weather.menu
+                  URL: Contents/Library/LoginItems/WeatherMenu.app
+           Generation: 2
+    Bundle Identifier: com.apple.weather.menu
+    Parent Identifier: 2.com.apple.weather
+
+ #49:
+                 UUID: 52E61121-7C76-4FE3-8144-2928522BC5E0
+                 Name: Windows App
+       Developer Name: (null)
+      Team Identifier: UBF8T346G9
+                 Type: app (0x2)
+                Flags: [ sandboxed ] (0x40)
+          Disposition: [disabled, allowed, notified] (0xa)
+           Identifier: 2.com.microsoft.rdc.macos
+                  URL: file:///Applications/Windows%20App.app/
+           Generation: 5
+    Bundle Identifier: com.microsoft.rdc.macos
+
+ #50:
+                 UUID: 067F1F54-A6AE-401D-A09C-870C79A9D0EE
+                 Name: QuicklookExtension.appex
+       Developer Name: (null)
+      Team Identifier: UBF8T346G9
+                 Type: quicklook (0x800)
+                Flags: [ sandboxed ] (0x40)
+          Disposition: [enabled, allowed, notified] (0xb)
+           Identifier: 2048.com.microsoft.rdc.macos.qlx
+                  URL: Contents/PlugIns/QuicklookExtension.appex
+           Generation: 1
+    Bundle Identifier: com.microsoft.rdc.macos.qlx
+    Parent Identifier: 2.com.microsoft.rdc.macos
+
+ #51:
+                 UUID: 22104CEE-F42D-4040-AFC9-AF2D05CE595F
+                 Name: Xcode
+       Developer Name: (null)
+      Team Identifier: 59GAB85EFG
+                 Type: app (0x2)
+                Flags: [  ] (0)
+          Disposition: [disabled, allowed, notified] (0xa)
+           Identifier: 2.com.apple.dt.Xcode
+                  URL: file:///Applications/Xcode.app/
+           Generation: 4
+    Bundle Identifier: com.apple.dt.Xcode
+
+ #52:
+                 UUID: 769E8066-AB4D-444D-A6AA-F620C4B5606F
+                 Name: ProvisoningProfileQuicklookExtension.appex
+       Developer Name: (null)
+      Team Identifier: 59GAB85EFG
+                 Type: quicklook (0x800)
+                Flags: [ sandboxed ] (0x40)
+          Disposition: [enabled, allowed, notified] (0xb)
+           Identifier: 2048.com.apple.dt.DVTProvisioningProfileQuicklookExtension
+                  URL: Contents/PlugIns/ProvisoningProfileQuicklookExtension.appex
+           Generation: 1
+    Bundle Identifier: com.apple.dt.DVTProvisioningProfileQuicklookExtension
+    Parent Identifier: 2.com.apple.dt.Xcode
+
+ #53:
+                 UUID: 4886B4AB-6936-444E-B2A5-C7F66BFD8DBB
+                 Name: uuid.mdimporter
+       Developer Name: (null)
+      Team Identifier: 59GAB85EFG
+                 Type: spotlight (0x40)
+                Flags: [  ] (0)
+          Disposition: [enabled, allowed, notified] (0xb)
+           Identifier: 64.com.apple.dt.MDImporter.uuid-importer
+                  URL: Contents/Library/Spotlight/uuid.mdimporter
+           Generation: 1
+    Bundle Identifier: com.apple.dt.MDImporter.uuid-importer
+    Parent Identifier: 2.com.apple.dt.Xcode
+
+ #54:
+                 UUID: CB56A57B-964D-4F24-98E9-0AB80F3D6BC5
+                 Name: eqMac
+       Developer Name: (null)
+      Team Identifier: JZA6C97KJA
+                 Type: app (0x2)
+                Flags: [  ] (0)
+          Disposition: [disabled, allowed, notified] (0xa)
+           Identifier: 2.com.bitgapp.eqmac
+                  URL: file:///Applications/eqMac.app/
+           Generation: 2
+    Bundle Identifier: com.bitgapp.eqmac
+
+
+

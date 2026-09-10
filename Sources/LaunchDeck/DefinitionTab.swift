@@ -83,15 +83,21 @@ struct DefinitionTab: View {
 
     private var editor: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 8) {
+            HStack(spacing: Theme.Space.sm) {
                 if let url = job.plistURL {
-                    Text(url.lastPathComponent).font(.callout.monospaced())
+                    Text(url.lastPathComponent).codeChip()
                     Spacer()
-                    if isDirty { Text("Edited").font(.caption).foregroundStyle(.orange) }
+                    if isDirty {
+                        Text("Edited").font(Theme.captionStrong).foregroundStyle(Theme.warning)
+                    }
                     Button("Revert") { text = originalText }
                         .disabled(!isDirty)
+                        .buttonStyle(OutlineButtonStyle())
+                    // No emerald fill. A green Save beside Unload reads as "this one is safe",
+                    // and on a system-domain job it costs an admin prompt and a bootout cycle.
                     Button(isSaving ? "Saving…" : "Save") { requestSave() }
                         .keyboardShortcut("s")
+                        .buttonStyle(OutlineButtonStyle())
                         .disabled(!isDirty || isSaving || isMalformed || !job.tier.isEditable)
                         .help(
                             isMalformed
@@ -99,8 +105,8 @@ struct DefinitionTab: View {
                                 : "Save the definition (⌘S)")
                 }
             }
-            .padding(10)
-            Divider()
+            .padding(Theme.Space.md)
+            HairlineRule()
 
             if let loadError {
                 ContentUnavailableView(
@@ -113,9 +119,14 @@ struct DefinitionTab: View {
                         "This job was submitted programmatically and has no plist on disk."))
             } else {
                 TextEditor(text: $text)
-                    .font(.system(.body, design: .monospaced))
+                    .font(Theme.code)
+                    .foregroundStyle(Theme.codeInk)
+                    // The caret. Deliberately ink: an emerald caret is a second emerald.
+                    .tint(Theme.ink)
+                    .scrollContentBackground(.hidden)
+                    .background(Theme.canvasSoft)
                     .disabled(!job.tier.isEditable)
-                    .frame(minHeight: 220)
+                    .frame(minHeight: Theme.editorMinHeight)
             }
         }
     }
@@ -123,41 +134,46 @@ struct DefinitionTab: View {
     private var issuePane: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
-                Text("Validation").font(.callout.weight(.medium))
+                Text("Validation").font(Theme.bodySmStrong).foregroundStyle(Theme.ink)
                 Spacer()
-                Text(summary).font(.caption).foregroundStyle(.secondary)
+                Text(summary).font(Theme.caption).foregroundStyle(Theme.body)
             }
-            .padding(10)
-            Divider()
+            .padding(Theme.Space.md)
+            HairlineRule()
 
             if issues.isEmpty {
-                HStack(spacing: 6) {
-                    Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
-                    Text("No issues found.")
+                HStack(spacing: Theme.Space.sm) {
+                    // Ink, not emerald — the symbol carries "clean".
+                    Image(systemName: "checkmark.circle.fill").foregroundStyle(Theme.success)
+                    Text("No issues found.").font(Theme.bodySm).foregroundStyle(Theme.body)
                 }
-                .padding(10)
+                .padding(Theme.Space.md)
                 Spacer()
             } else {
                 List(issues) { issue in
-                    HStack(alignment: .top, spacing: 8) {
+                    HStack(alignment: .top, spacing: Theme.Space.sm) {
                         Image(
                             systemName: issue.severity == .error
                                 ? "xmark.octagon.fill" : "exclamationmark.triangle.fill"
                         )
-                        .foregroundStyle(issue.severity == .error ? .red : .orange)
-                        VStack(alignment: .leading, spacing: 2) {
+                        .foregroundStyle(issue.severity == .error ? Theme.failure : Theme.warning)
+                        VStack(alignment: .leading, spacing: Theme.Space.xxs) {
                             if let key = issue.key {
-                                Text(key).font(.caption.monospaced()).foregroundStyle(.secondary)
+                                Text(key).codeChip()
                             }
                             Text(issue.message)
+                                .font(Theme.bodySm)
+                                .foregroundStyle(Theme.body)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
-                    .padding(.vertical, 2)
+                    .padding(.vertical, Theme.Space.xxs)
+                    .listRowBackground(Color.clear)
                 }
+                .themedCanvas()
             }
         }
-        .frame(minHeight: 140)
+        .frame(minHeight: Theme.editorMinHeight)
     }
 
     private var summary: String {

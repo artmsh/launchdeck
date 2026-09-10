@@ -63,7 +63,7 @@ public struct SearchPath: Hashable, Sendable {
         Self.comparablePath(url)
     }
 
-    static func comparablePath(_ url: URL) -> String {
+    public static func comparablePath(_ url: URL) -> String {
         var path = url.standardizedFileURL.path(percentEncoded: false)
         while path.count > 1 && path.hasSuffix("/") { path.removeLast() }
         return path

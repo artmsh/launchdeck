@@ -14,10 +14,12 @@ struct LogsTab: View {
                     Text(source.title).tag(Optional(source))
                 }
             }
+            // Left native, like the detail tabs: a hand-rolled replacement trades keyboard and
+            // VoiceOver behaviour for a cosmetic gain.
             .pickerStyle(.segmented)
             .labelsHidden()
-            .padding(10)
-            Divider()
+            .padding(Theme.Space.md)
+            HairlineRule()
 
             if let selection {
                 LogTailView(source: selection)
@@ -65,21 +67,30 @@ struct LogTailView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 8) {
+            HStack(spacing: Theme.Space.sm) {
+                // `.roundedBorder` cannot be tokenised, so the field carries the language's own
+                // hairline chrome instead.
                 TextField("Filter", text: $filter)
-                    .textFieldStyle(.roundedBorder)
+                    .textFieldStyle(.plain)
+                    .font(Theme.bodySm)
+                    .foregroundStyle(Theme.ink)
+                    .tint(Theme.ink)
+                    .themedFieldBackground()
                     .frame(maxWidth: 240)
+                // Left native and deliberately un-tinted: a tinted switch is a second emerald in
+                // the chrome.
                 Toggle("Follow", isOn: $follow).toggleStyle(.switch).controlSize(.small)
                 Spacer()
                 Text("\(visible.count) lines")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .font(Theme.caption)
+                    .foregroundStyle(Theme.body)
                     .monospacedDigit()
                 Button("Clear") { lines.removeAll() }
+                    .buttonStyle(OutlineButtonStyle())
             }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 6)
-            Divider()
+            .padding(.horizontal, Theme.Space.md)
+            .padding(.vertical, Theme.Space.sm)
+            HairlineRule()
 
             if let error {
                 ContentUnavailableView(
@@ -88,17 +99,19 @@ struct LogTailView: View {
             } else {
                 ScrollViewReader { proxy in
                     ScrollView {
-                        LazyVStack(alignment: .leading, spacing: 1) {
+                        LazyVStack(alignment: .leading, spacing: Theme.Space.xxs) {
                             ForEach(visible) { line in
                                 Text(line.text)
-                                    .font(.system(.caption, design: .monospaced))
+                                    .font(Theme.codeSmall)
+                                    .foregroundStyle(Theme.codeInk)
                                     .textSelection(.enabled)
                                     .frame(maxWidth: .infinity, alignment: .leading)
                                     .id(line.id)
                             }
                         }
-                        .padding(8)
+                        .padding(Theme.Space.md)
                     }
+                    .themedSurface()
                     .onChange(of: lines.count) { _, _ in
                         guard follow, let last = visible.last else { return }
                         proxy.scrollTo(last.id, anchor: .bottom)

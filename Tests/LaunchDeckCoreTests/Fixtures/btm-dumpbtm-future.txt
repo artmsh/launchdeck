@@ -1,0 +1,14 @@
+{
+  "version": 2,
+  "records": [
+    {
+      "uuid": "68417BCC-3081-4CC7-B623-D6639F8B092B",
+      "uid": 501,
+      "name": "beszel-agent-launcher",
+      "type": "legacyAgent",
+      "disposition": "enabled",
+      "identifier": "8.homebrew.mxcl.beszel-agent",
+      "url": "file:///Users/art/Library/LaunchAgents/homebrew.mxcl.beszel-agent.plist"
+    }
+  ]
+}

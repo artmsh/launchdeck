@@ -1,0 +1,25 @@
+2026-07-15T20:39:35+00:00 homelab systemd[1]: fancontrol.service: Failed with result 'exit-code'.
+2026-07-15T20:39:35+00:00 homelab systemd[1]: Failed to start fancontrol.service - fan speed regulator.
+-- Boot 1f33d0bf81414219b03860e4a9de91ef --
+2026-08-06T11:15:06+00:00 homelab systemd[1]: Starting fancontrol.service - fan speed regulator...
+2026-08-06T11:15:06+00:00 homelab fancontrol[1149]: Loading configuration from /etc/fancontrol ...
+2026-08-06T11:15:06+00:00 homelab fancontrol[1149]: Some mandatory settings missing, please check your config file!
+2026-08-06T11:15:06+00:00 homelab systemd[1]: fancontrol.service: Control process exited, code=exited, status=1/FAILURE
+2026-08-06T11:15:06+00:00 homelab systemd[1]: fancontrol.service: Failed with result 'exit-code'.
+2026-08-06T11:15:06+00:00 homelab systemd[1]: Failed to start fancontrol.service - fan speed regulator.
+-- Boot dcd8239a2b1844f394b31c2e8ad12316 --
+2026-08-09T10:22:38+00:00 homelab systemd[1]: Starting fancontrol.service - fan speed regulator...
+2026-08-09T10:22:38+00:00 homelab fancontrol[1128]: Loading configuration from /etc/fancontrol ...
+2026-08-09T10:22:38+00:00 homelab fancontrol[1128]: Some mandatory settings missing, please check your config file!
+2026-08-09T10:22:38+00:00 homelab systemd[1]: fancontrol.service: Control process exited, code=exited, status=1/FAILURE
+2026-08-09T10:22:38+00:00 homelab systemd[1]: fancontrol.service: Failed with result 'exit-code'.
+2026-08-09T10:22:38+00:00 homelab systemd[1]: Failed to start fancontrol.service - fan speed regulator.
+-- Boot 61a07d6bbe3347c790befce661cb82db --
+2026-08-18T16:31:32+00:00 pc systemd[1]: Starting fancontrol.service - fan speed regulator...
+2026-08-18T16:31:32+00:00 pc fancontrol[1153]: Loading configuration from /etc/fancontrol ...
+2026-08-18T16:31:32+00:00 pc fancontrol[1153]: Some mandatory settings missing, please check your config file!
+2026-08-18T16:31:32+00:00 pc systemd[1]: fancontrol.service: Control process exited, code=exited, status=1/FAILURE
+2026-08-18T16:31:32+00:00 pc systemd[1]: fancontrol.service: Failed with result 'exit-code'.
+2026-08-18T16:31:32+00:00 pc systemd[1]: Failed to start fancontrol.service - fan speed regulator.
+--- nonexistent ---
+-- No entries --

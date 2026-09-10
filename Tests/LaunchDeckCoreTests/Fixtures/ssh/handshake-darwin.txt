@@ -1,0 +1,9 @@
+# captured 2026-09-09: /bin/sh -c <HostHandshake.probeScript> on this Mac (uname Darwin)
+uid=501
+user=art
+uname=Darwin
+sudo=/usr/bin/sudo
+sudo.nopasswd=no
+tool.systemctl=
+tool.journalctl=
+echo=a b|c"d|e'f|$HOME|`id`|$(id)|k;rm -rf /|*|~|i\j|!x|ünïcode
