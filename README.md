@@ -316,3 +316,7 @@ parsing them to a `Date` would silently reinterpret them in this Mac's.
 
 A zero-row parse is treated as a failure, not as a host with no services: the floor in the
 captured fixtures is 101 rows, so zero means the output format moved under us.
+
+## License
+
+Apache-2.0, see [LICENSE](LICENSE).
